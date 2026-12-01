@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>unimo share image</title>
+<!-- The picture a link to unimo.app shows in chats and feeds (og:image), in the profile banner's design
+     (banner.html). Drawn at 1200 × 630 by tools/picture.swift. What matters stays in the middle 630 × 630
+     (x 285 to 915), which LinkedIn, WhatsApp and others cut the picture to, and above the bottom 115 pixels, where
+     X lays the page's title. The bar starts inside that square and runs off the right edge; the light runs into
+     it from the left. Colours, aura and bar: picture.css. -->
+<link rel="stylesheet" href="picture.css">
+<style>
+html,
+body {
+  width: 1200px;
+  height: 630px;
+}
+
+main {
+  --bar: 36px; /* the bar's size, which the headline lines up with */
+  position: absolute;
+  top: 135px;
+  left: 300px;
+}
+
+.aura {
+  --shape: 0.5;
+  top: 340px;
+  left: 760px;
+  width: 1300px;
+  opacity: 0.38;
+}
+
+/* the light running into the bar's left end, in the mark's warm colours */
+.horizon {
+  position: absolute;
+  top: 335px; /* the bar's middle */
+  left: 0;
+  width: 300px;
+  height: 2.5px;
+  translate: 0 -50%;
+  background: linear-gradient(90deg in oklab, transparent 10%, #c83228 60%, #fb8841);
+  box-shadow: 0 0 19px 4px rgb(255 255 255 / 0.08);
+  filter: blur(1px);
+  opacity: 0.9;
+}
+
+/* the page's first two lines, standing over where the bar's text begins */
+h1 {
+  margin: 0;
+  padding-left: calc(2.5 * var(--bar));
+  font-size: 60px;
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+
+h1 span {
+  display: block;
+}
+
+/* the apps' colour for a link (unimo-ui-lib, linked-text.css), so the address reads as one */
+.address {
+  color: var(--link);
+}
+
+.launcher {
+  width: 1000px; /* past the right edge */
+  margin-top: 36px;
+}
+</style>
+
+<div class="aura"></div>
+<div class="horizon"></div>
+
+<main>
+  <h1><span>One line.</span><span>All your devices.</span></h1>
+
+  <div class="launcher">
+    <div class="launcher-frame">
+      <div class="launcher-bar">
+        <span class="launcher-button"><span class="rings"></span></span>
+        <span class="launcher-field"><span>Reserve a seat at <span class="address">unimo.app</span></span><span class="launcher-caret"></span></span>
+      </div>
+    </div>
+  </div>
+</main>
+</html>

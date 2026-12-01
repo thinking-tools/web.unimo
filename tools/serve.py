@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """
-Serves the site to look at while working on it:  python3 tools/serve.py [port]
+Serves the site to look at while working on it:  python3 tools/serve.py [port] [folder]
+
+With a folder of the site it serves that instead: `python3 tools/serve.py 5175 dist` shows what the build made.
 
 It does what `python3 -m http.server` does, with three differences that keep errors which are not the page's own
 out of the browser's console:
@@ -40,7 +42,8 @@ class Server(ThreadingHTTPServer):
 
 def main():
     port = int(sys.argv[1] if len(sys.argv) > 1 else os.environ.get("PORT", DEFAULT_PORT))
-    with Server(("", port), partial(Handler, directory=SITE)) as server:
+    folder = os.path.join(SITE, sys.argv[2]) if len(sys.argv) > 2 else SITE
+    with Server(("", port), partial(Handler, directory=folder)) as server:
         print(f"http://localhost:{port}")
         server.serve_forever()
 

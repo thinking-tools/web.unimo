@@ -19,7 +19,8 @@ const stage = band.querySelector('.seal-stage');
 const memo = band.querySelector('.seal-text');
 const lines = [...memo.querySelectorAll('.seal-line')];
 const places = band.querySelector('.seal-places');
-const placeNames = [...places.querySelectorAll('[data-i18n]')];
+/** The three places, each its drawing and its name, in the order the memo passes through them. */
+const stops = [...places.querySelectorAll('.seal-place')];
 const cargo = places.querySelector('.seal-cargo-shape');
 
 /* ── the memo, a character at a time ──────────────────── */
@@ -65,9 +66,9 @@ function turnCells() {
 /* ── what stands for the memo ─────────────────────────── */
 
 /**
- * Over the places stands the mark of what the memo links to, a video. The markup draws its outline as our server
- * has it, a blob, and keeps the video's own in `data-plain`: the same curves with other numbers. So every outline
- * on the way from one to the other is the numbers in between.
+ * On the line between the places travels the mark of what the memo links to, a video. The markup draws its
+ * outline as our server has it, a blob, and keeps the video's own in `data-plain`: the same curves with other
+ * numbers. So every outline on the way from one to the other is the numbers in between.
  */
 const NUMBER = /-?\d+(?:\.\d+)?/g;
 const numbersOf = path => path.match(NUMBER).map(Number);
@@ -85,12 +86,12 @@ function shapeCargo(sealed) {
 function carry(to) {
   if (to === where) return;
   where = to;
-  places.style.setProperty('--place', where); // the mark stands over the place, or between two
+  places.style.setProperty('--place', where); // the mark stands on a place or between two; the line is drawn that far
   const sealed = 1 - Math.abs(where - 1); // the further from our server, the more itself
   places.style.setProperty('--sealed', sealed); // its colour and what it shows inside are the styles'
   shapeCargo(sealed);
   const nearest = Math.round(where);
-  placeNames.forEach((name, i) => name.classList.toggle('is-here', i === nearest));
+  stops.forEach((stop, i) => stop.classList.toggle('is-here', i === nearest));
   turnCells();
 }
 

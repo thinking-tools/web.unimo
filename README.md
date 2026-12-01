@@ -1,15 +1,17 @@
 # unimo.app
 
-The homepage. Static files, no build step, no third-party requests, no cookies.
+The homepage. Static files, no third-party requests, no cookies. The files run as they are; a build makes them
+small and names them by what is in them before they are published (below, "Publishing").
 
 It is being rebuilt one section at a time. So far it has the opening (the top bar, the headline, the download
 button, the bar), the bar's road (the stretch of page where scrolling types into the bar) and the desk (a laptop
 and a phone, what passes between them, and the question that was passed, put to the agent and then looked up on
 the web), the sealed memo, which shows who can read all of it ("Only you can access it"), the quiet phone
 ("Minimal design. Maximum focus.") and the finale ("One more thing…": the bar does sums). After the story come
-Features (the long story, short) and the credits (everything is open source, and what unimo is built on).
+Features (the long story, short), the credits (everything is open source, and what unimo is built on), the
+questions, and the part where unimo is installed.
 
-Not there yet: `#about` and `#pricing`, which the top bar links to, and a footer.
+Not there yet: `#pricing`.
 
 ## Look at it
 
@@ -38,7 +40,7 @@ took only plain text for a drawing, it drew that source.)
 |---|---|
 | `index.html` | The page, in English. Every translatable element carries `data-i18n="key"`. Its `<style>` holds the styles of the first screen and the bar's road; colours and sizes are the custom properties at its top. |
 | `assets/unimo.css` | The styles of what lies below the first screen: the desk, and the two chapters under it. |
-| `assets/unimo.js` | Starts the page: the language, the menu, the name in the top bar, the download button. Then the roads. |
+| `assets/unimo.js` | Starts the page: the language, the menu, the name in the top bar. Then the roads. |
 | `assets/road.js` | What the roads share: how far along a held stage the page has scrolled, and which parts of a scene are there at which step. |
 | `assets/bar.js` | The bar's road: turns that distance into what the bar shows. |
 | `assets/desk.js` | The desk's two roads: turns them into which step of the scene shows. |
@@ -48,6 +50,8 @@ took only plain text for a drawing, it drew that source.)
 | `assets/finale.js` | The finale: the fifth road. Fades the screen to black, types its sums into the bar and shows their answers. |
 | `assets/features.js` | Features: lights its panes as they come up the screen. |
 | `assets/clock.js` | Sets the clocks on the drawn devices to the visitor's time. |
+| `assets/install.js` | Install: once the box is ticked, points the download rows at the newest release's files. |
+| `assets/release.js` | What the release mirror's manifest says, as the addresses of a release's files by system. |
 | `assets/castle.js` | Fetches the drawing behind the page's last part when that part comes near. |
 | `assets/castle-*.txt` | Prague Castle drawn in characters: a wide drawing, and one for narrow screens. |
 | `assets/lang.js` | Loads a language and repaints the page. |
@@ -57,12 +61,19 @@ took only plain text for a drawing, it drew that source.)
 | `assets/found/*.avif` | The pictures the bar finds on the web, on the desk. |
 | `assets/sites/*.png` | The icons of the three sites the bar finds there. |
 | `assets/wallpapers/*.avif` | The wallpapers the desk's laptop can show, by system, light and dark. |
+| `assets/og.jpg` | The picture a shared link to the page shows (below, "The picture a shared link shows"). |
+| `social/banner*.jpg` | The banner at the top of unimo's profiles (same section). Not served by the site. |
+| `stripe/plan-*.jpg` | The pictures of Free, Core and Tinkerer in Stripe (same section). Not served by the site. |
 | `tools/serve.py` | The server above. |
 | `tools/check-i18n.mjs` | Holds the language files, the picker and the list in the head to each other. |
+| `tools/check-install.mjs` | Checks what the download rows are pointed at against a manifest, and against ones to refuse. |
 | `tools/sums.mjs` | Asks the apps' own calculator for the answers to the finale's sums. |
 | `tools/app-icons.swift` | Writes the app icons, from the apps on a Mac. |
+| `tools/og.html`, `tools/banner.html`, `tools/plan.html` | The share image, the profile banner and the plans' pictures, as pages; `tools/picture.css` holds what they share. |
+| `tools/picture.swift` | Draws those pages into pictures. |
 | `tools/castle.mjs` | Draws a photograph in characters (the two castle drawings). |
-| `tools/dist.mjs` | Writes what a server has to serve into `dist/`. |
+| `tools/dist.mjs` | The build: writes what a server has to serve into `dist/`, made small and named by what is in it. |
+| `package.json`, `bun.lock` | The build's one dependency, esbuild, and the version it is held to. |
 
 ## What loads when
 
@@ -73,7 +84,8 @@ Everything else is sent for at the same moment, without being waited for:
 
 - `assets/unimo.css`, for the desk and the chapters. Until it is in, their scenes are held back (`.desk-scene`,
   `.seal-scene`, `.quiet-scene` and `.finale-scene` in the page's own styles) and their captions read as plain
-  text.
+  text. The bar unimo is installed from is held back with them (`.install-stage`): that sheet places its aura
+  and keeps its downloads behind the checkbox.
 - The scripts. `unimo.js` and `lang.js` see to the first screen. The scripts of what lies further down (the
   roads, the memo that seals itself, the clocks) are fetched alongside and run once the first screen has been
   painted.
@@ -91,6 +103,46 @@ So a rule that the first screen needs goes into the page's `<style>`, and anythi
 `index2.html` is the page as it was, kept to look things up in. It still runs, on files that belong to it alone:
 `assets/site.css`, `assets/main.js`, `assets/i18n.js`, `assets/bar-demo.js`, `assets/stages.js`,
 `assets/icons.svg`, `assets/rings.svg` and the `i18n/` folder. Once it is no longer needed they all go together.
+
+## The picture a shared link shows
+
+`assets/og.jpg` is what chats and feeds show for a link to unimo.app (`og:image` in the head), in the profile
+banner's design below: the headline, and the bar holding the page's button and address. It is drawn from
+`tools/og.html` with the Mac's own WebKit:
+
+```bash
+swiftc -O tools/picture.swift -o /tmp/picture && /tmp/picture tools/og.html assets/og.jpg 1200 630
+```
+
+What matters stays inside the middle 630 × 630 and above the bottom 115 pixels: LinkedIn, WhatsApp and others
+cut the picture to that square, and X lays the page's title over its foot. Apps keep a picture by its address
+for days, so a changed picture needs a new address. The build gives it one: the published file's name carries a
+hash of the picture, and the head names that (below, "Publishing").
+
+The banner at the top of unimo's profiles is `tools/banner.html`, drawn at X's size (also Bluesky's and
+Mastodon's) and at LinkedIn's:
+
+```bash
+/tmp/picture tools/banner.html social/banner.jpg 1500 500
+/tmp/picture tools/banner.html social/banner-linkedin.jpg 1584 396
+```
+
+Every length in it is a share of the height or width, so one page serves both. Phone apps draw the status bar over
+the top two fifths and the profile picture covers the lower left, so the words and the bar stand low and right of
+the middle. The bar runs off the right edge, and holds the page's button ("Reserve a seat") and the site's address,
+the address in the apps' colour for a link. No platform's logo appears on either picture: Apple's and Microsoft's
+may not be used to say that a product runs on theirs; their names may.
+
+The plans' pictures in Stripe, which checkout shows beside each plan's name and price, are `tools/plan.html`, drawn
+once per plan:
+
+```bash
+for plan in free core tinkerer; do /tmp/picture tools/plan.html stripe/plan-$plan.jpg 1024 1024 $plan; done
+```
+
+The mark is the same in all three, as every plan has the whole product. The light around it is what reaches you from
+the web and AI, and it grows with what each plan carries. They hold no numbers: Stripe prints the name and the price,
+and the limits are still being set.
 
 ## Without scripts
 
@@ -116,21 +168,22 @@ when the three disagree.
 
 The page follows the device's language. A visitor's own choice lives in the address, as `?lang=xx`.
 
-## Downloads
+## The button and the platforms
 
-The download addresses are the links of the "Available on" line in `index.html`, and nowhere else. The button
-above that line says "Reserve a seat": the beta has a limited number of accounts, and a seat is taken by
-installing the app and signing up in it. So the button is still the download. It wears the mark of the visitor's
-own system, which the script in the head works out before first paint, and takes its address from the line (the
-link marked with that system's `data-os`). A visitor on anything else gets the button without a mark, pointing
-at the line.
+The button says "Reserve a seat": the beta has a limited number of accounts, and a seat is taken by installing
+the app and signing up in it. It wears the mark of the visitor's own system, which the script in the head works
+out before first paint, and leads to `#install` near the end of the page (below, "Install"). So does every
+platform's name in the line under it. No download is linked from the opening: the files are behind the
+checkbox in that part, and nowhere else. A jump there is instant: the page has no smooth scrolling, which
+would play every road on the way.
 
-The links name one release each. After a release, change the version in all five: GrapheneOS runs the Android
-app, so the line names that file twice. "Web" stands at the end without an address, as a link still to be made:
-give its `<a>` an `href` once the web app (`web-app` in the project) is published somewhere.
+The line begins "Limited seats now open on" (`avail.lead`) and not "Available on": it says what the button means
+by a seat, and that only so many are open for now. "Web" stands at the end without an address, as a link still
+to be made: give its `<a>` an `href` once the web app (`web-app` in the project) is published somewhere.
 
-The line is reckoned at one line on a wide screen, two on a phone and three on the narrowest (`--platform-lines`),
-which is how the opening knows its own height. A longer line needs those numbers checked.
+The line's first words stand on a line of their own, and under them the platforms take one line on a wide
+screen and two on a phone. So the line is reckoned at two lines and at three (`--platform-lines`), which is how
+the opening knows its own height. A longer line needs those numbers checked.
 
 ## The bar
 
@@ -178,6 +231,12 @@ nothing.
 
 ## The top bar
 
+Its links are Usage, Features and the questions. "Usage" is the story of what unimo does, from the fold to
+Features, and leads to its start: `#usage`, an empty block just before the bar's stage. Where the roads play
+it lands a little way down the bar's road, with the first thing typed and its caption up (`.js #usage` in
+`index.html`, which goes by the numbers of `assets/bar.js`); elsewhere, where the bar stands. The place the bar
+is held at is `--bar-hold`, which the stage and the link both go by.
+
 On a phone the name beside the mark gives up its room once the headline has slipped under the bar: it slides in
 behind the mark, and comes out again at the top of the page. `unimo.js` marks the page with the class
 `is-scrolled` (an `IntersectionObserver` on the headline, so nothing is measured while scrolling), and the styles
@@ -201,9 +260,9 @@ no more.
 
 The bar starts under the headline. Once it has risen to its place on the screen, the `.stage` it stands in stays
 put until the end of `.journey`, and the distance scrolled meanwhile plays what the bar does: an app, a memo, a
-person, each with its caption.
+file, a person, each with its caption.
 
-- The road is some four fifths of a screen for each of the three, and a short stretch before the first in which
+- The road is some four fifths of a screen for each of the four, and a short stretch before the first in which
   nothing is typed yet (`LEAD` in `assets/bar.js`). Of a take's stretch, typing in takes the first two fifths
   and typing back out the last seventh. Shorter than this, a flick of the finger went past a whole take.
 
@@ -215,8 +274,19 @@ person, each with its caption.
 - The first row of a list is the selected one, and only that row names what Return will do.
 - A row answers from the second letter typed. `data-from` and `data-until` on a row change that, in letters
   typed: this is how the list of apps narrows from four rows to Signal alone, and the list of people from four
-  to one. A caption waits until its list is down to one row, because a longer list hangs over the caption's
-  place.
+  to one. A caption waits until its list is down to one row for good, with the letters typed and with every
+  letter still to come, because a longer list hangs over the caption's place. (The files' list opens at the
+  second letter: at the first it is empty, which is not yet narrowed.)
+- The memo's web address is drawn as a link, in the apps' colour for one (`--link`, from `unimo-ui-lib`'s
+  `tokens.css` and `linked-text.css`). The app puts the linked site's icon on such a row too; the page keeps
+  the memo's own mark.
+- Files are the desktop app's: it finds files and folders by name, anywhere on the computer, from the second
+  letter typed (`MIN_QUERY` in `desktop-app/src-tauri/src/search/files.rs`), and a row is the name with the
+  folder it lies in under it, home written as `~` (`ResultRow.tsx`, `files.rs`). The four folders are made up,
+  and their names stay English in every language, as the memo does. The caption claims what the app does and
+  no more: a search by name, on the computer. It says nothing of the unimo folder, whose files are on every
+  device: that is the desk's to say (below). And nothing of the switch the search waits behind in the app's
+  settings (off until it is turned on, and on a Mac until the app may read the disk).
 - The people have numbers no phone can have (area code 555, exchange 010), except the one who is known on
   Signal and has none.
 - The typing does not begin at the top of the page but once the bar has risen to the place it is held at, and
@@ -235,12 +305,38 @@ above the scene in `index.html` lists its steps.
   thinks and answers, and the caption above the bar says what holds while it thinks. Then the bar searches the
   web for the answer: pages first, and after a tap on the Images pill, pictures.
 - One count of steps runs through both. `data-from` on `.ask` is the first step of the second road.
+- After the clipboard comes a file, in two steps as the message and the clipboard have two: it is put in the
+  unimo folder on the laptop (a window of no system in particular, `.folder`), and then it is in the phone's
+  bar. The phone's bar is in the mode that lists files, with that mode's mark and hint
+  (`android-app`, `UnimoModeMenu.java`), and the row over it is drawn as the Android app draws a file: its
+  name, its size and age, and the badge "Drive" (`UnimoFileResult.java`). The row is the quiet phone's
+  (`.quiet-hit`), whose look the two share. The file's name stays English in every language.
+- What the caption claims for files is what is so: a file put in the folder on a computer is listed on the
+  phone, sealed on the device before it leaves (`drive-core/README.md`: AES-256-GCM, a key per file, names
+  only in the encrypted index), and the folder is off until it is switched on (the desktop app's "Drive", in
+  its settings, per computer). It claims nothing the other way: the phone lists, opens, keeps and deletes
+  files, and adds none. It is never called file sharing: nothing is shared with anyone else. And it names no
+  system: Windows and Linux builds have the folder, while a Mac build has it only once the release workflow
+  bundles the extension (`desktop-app/src-tauri/src/drive/README.md`), which it did not when this was written.
 - Both roads go at 55svh a step, which is the chapters' pace, so the page keeps one tempo from the bar to its
   end. A road's length is its steps times that (`.desk::after` and `.desk-stage::after` in `assets/unimo.css`;
   the first is shorter by the three tenths of a screen it starts before the stage is held). To add a step, add
   55svh to its road.
 - The caption's place is one grid cell that the captions take turns in. The agent's name (`.topic`) keeps the
   first line of it while the points under it (`.is-under-topic`) change.
+- The caption about copying names its keys (`.keyed`): its two sentences stand side by side as two halves, and
+  over each the keys that do it. The keys are named as the visitor's keyboard names them: the script in the
+  head marks the page `data-keys="apple"` on anything of Apple's, which gets ⌘, and everything else gets Ctrl
+  (`key.ctrl`, which is "Strg" in German). A key's legend is an attribute that the styles draw
+  (`data-legend`), so the heading's text stays the sentence: a reader that takes the page without its styles,
+  or before they are in, gets no stray "Ctrl C" in it. A half is lit and its keys are down for the step it is about (its
+  `data-at`), so copying and pasting are each pressed as they happen on the devices above. The keys stand in
+  the room between the scene and the captions and take none of the captions' own: the place the captions
+  share is as tall as its tallest, and a row of keys in it would push the bar under it down the screen, on
+  every step. On a phone the heading gives them half a rem of its own, to keep them clear of the drawn
+  phone's foot. On a wide screen the heading may be wider than the notes under the headings, for both halves
+  to fit on one line. Without a road the keys stand in the text's own flow, up, over a heading set as every
+  other: the first sentence, and the second the quieter one.
 - The bar under the scene goes through three modes, as the app's does: all, the agent's, the web's. Their parts
   are all in the markup. A part of the second or third mode is marked `in-mode`, and while one is on, the parts
   marked `in-all` step aside. A pill that is about to be taken holds a `.pick`, which is on for that step.
@@ -255,6 +351,11 @@ above the scene in `index.html` lists its steps.
   `Spinner.tsx`). It moves only while it can be seen, and stands still for a visitor who asked for less motion.
   The canvas has to get its size from the styles: `spinner.js` sees to it that it has no size of its own,
   because a canvas as large as its bitmap, with a bitmap cut to the canvas, doubles on every frame.
+- Under the question the agent's row says what it is doing, a line for a step: it thinks, checks a few sites,
+  goes through what it found. The words are the Android app's own (`UnimoAgentTools.java`, `step()` and
+  `STEP_READING`); the desktop app shows its core's trace there for now. While it checks several sites for
+  one fact neither app names them one by one, so the page does not either: they are the three the web search
+  lists a step later.
 - What the caption claims for the agent is what the apps do: a fact is checked on up to three sites
   (`researchWeb` in `desktop-app/src/agent/tools.ts`), and what the agent reads cannot give it orders
   (`tainted-love`, the library the agent runs on). That nothing is kept and that EU law applies are the
@@ -305,16 +406,32 @@ and steps work as on the desk.
   way, from the first to the last: sealed as it leaves, readable again as it arrives. `assets/seal.js` works out
   where the memo is from how far the page has scrolled (`--place` on `.seal-places`, from 0 to 2), so scrolling
   back turns it back.
-- Over the place the memo is in stands the mark of what it links to, a video (`.seal-cargo`). On the way to our
-  server it loses its shape and its colour and arrives as a blob with a few bits in it; on the way to the laptop
-  it comes back. The two outlines are the same twelve curves with other numbers, so `seal.js` draws every
-  outline between them from the numbers between (`--sealed` runs from 0 to 1 beside it, for the colour, the play
-  button and the bits). The markup has the blob, and the video's outline in `data-plain`: to change either,
-  keep the commands of the two paths the same.
+- The memo stands on a card (`.seal-text`, the apps' sheet lifted off the page, as the desk's messages are),
+  and over the card a line says what it is: "Example of a memo" (`.seal-label`). Readable, its address is in
+  the apps' colour for a link, as in the bar's list.
+- The three places are drawn as what they are (`.seal-device`: a phone, a cloud, a laptop; this site's own
+  drawings), each with its name under it, and a line runs through the three (`.seal-track`). It is drawn twice,
+  and of each drawing the part that holds is shown: ahead of the memo small arrowheads that point the way,
+  behind it a line in the mark's colours. So the picture says where the memo came from and where it is headed
+  even when nothing moves: without scripts, or without a road, that is the memo on our server, with the line
+  drawn from the phone.
+- Along that line travels the mark of what the memo links to, a video (`.seal-cargo`), and on a place it stands
+  inside the drawing: the drawings are open at the height of the line, and the mark is just under half as tall
+  as they are. On the way to our server it loses its shape and its colour and arrives as a blob with a few bits
+  in it; on the way to the laptop it comes back. The two outlines are the same twelve curves with other
+  numbers, so `seal.js` draws every outline between them from the numbers between (`--sealed` runs from 0 to 1
+  beside it, for the colour, the play button and the bits). The markup has the blob, and the video's outline in
+  `data-plain`: to change either, keep the commands of the two paths the same.
+- The drawings are as tall as the screen has room for (`--place-size`, a share of its height between two
+  bounds), since this picture is the tallest thing the stage has to hold.
 - The sealing is real. `seal.js` encrypts the memo in the visitor's browser, with the cipher the apps use for
   what they keep (AES-256-GCM) and a key made for that visit which never leaves the page. What shows as sealed
   is the beginning of what comes out (the nonce and the sealed bytes, in base64), one character for each of the
-  memo's own. The line under the places says that the browser did it, and shows only where it did.
+  memo's own. A line over the card says that the browser did it (`.seal-real`), and shows only where it did. On
+  the road it takes the place of "Example of a memo" for the step in which the memo lies sealed, and the two
+  share one place two lines tall, of which the upper lies in the room over the scene: on a phone those words
+  take two lines, and the card must not move when one line gives way to the other. Without a road the two
+  stand one under the other.
 - The memo is set in the system's monospace, in which every character is as wide as every other, so one takes
   another's place without anything moving. For the same reason its lines are the markup's (`.seal-line`), not
   the browser's: a sealed line has no spaces to break at. On a wide screen the first two stand side by side,
@@ -337,7 +454,9 @@ and steps work as on the desk.
 - The headings are large enough for one long word to be wider than a phone. A browser is not left to hyphenate
   them: it splits short words too, to even out two lines ("hi-jack"). A long word says where it may break, with
   a soft hyphen (`&shy;`) in its language's file, as "Wiederherstellungsschlüssel" does.
-- A screen under 38rem tall holds the stage only without the line under the places, which is left out there.
+- A screen under 38rem tall holds the stage only without the line over the card, which is left out there, and
+  with the three places drawn smaller. After changing this picture, measure the stage in every language on a
+  phone some 610px tall and on one of 568px: those are where it has least to spare.
 
 What the captions say is the wording of `website-draft.md` (sections 6.1 and 9.5), checked against the code: an
 email code and no password at sign-up, the phone's fingerprint or screen lock, one recovery key shown once, a
@@ -417,12 +536,13 @@ goes inside it, before the dawn.
 `#features`, after the finale: "Long story short." A line under the heading says what unimo is, for a visitor who
 came here straight from the top bar. Then four panes, one for each of four things by name: synchronization,
 backups, security, privacy. A pane is a picture of the thing, its name and a claim set as one headline in two
-tones (as the chapters set theirs), and three or four facts, each a few words that can be read alone with a line
+tones (as the chapters set theirs), and three to five facts, each a few words that can be read alone with a line
 under them. Under the panes stands what unimo does without: no ads, no trackers, no VC money.
 
 - It is not a road. It scrolls with the page, and `assets/features.js` only lights it as it comes up the screen:
   a pane at once, when the middle of its picture has come far enough (`data-lights`), and the heading and the
   last line a word at a time (`data-lights-by-word`); it puts them out again when the page is scrolled back.
+  What a no-break space joins counts as one word (French "100 %"), so it is lit, and wraps, as one.
   Where everything stands is worked out when the page changes shape or language, not while it scrolls. Without
   scripts, or for a visitor who asked for less motion, everything is lit and nothing moves.
 - A pane is made of what the bar is made of on a dark ground: the bar's tone, its corner and its lit rim.
@@ -430,6 +550,7 @@ under them. Under the panes stands what unimo does without: no ads, no trackers,
   is the first cipher's name, which answers the finale's numerals.
 - On a wide screen the first and the last pane take the whole width, with their facts side by side, and the two
   between them stand as a pair (both show sealed text). On a phone the four stand one under the other.
+  Synchronization has five facts: three to a row, so that none stands alone.
 - No fact is said twice. The facts were once four to a pane for symmetry's sake and repeated each other
   (encryption three times, the backups' numbers twice); when a fact is added, check the other panes for it.
 - The pictures (`.art`) are drawn by the styles, move only while their pane is lit, and are for the eye alone:
@@ -458,6 +579,8 @@ under them. Under the panes stands what unimo does without: no ads, no trackers,
     the owner does not want a line that has people wary of unimo itself.
 - What the panes claim, and where it comes from. In the code: what is synced (the apps' collections: memos,
   clipboard, notifications, web history, the agent's history, recent apps, settings, and the phone's contacts);
+  the files of the unimo folder, as far as the desk's caption says (above), and here without a word on how
+  they are sealed, which Backups and Security say of everything;
   the clipboard off until it is switched on and the notifications' own switch (on by default in the Android
   app); the five systems, each with a download; AES-256-GCM for content, ML-KEM-1024 for key exchange and
   ML-DSA-87 for signatures, with every change signed (`ts-sdk/README.md`); that even the names of a user's
@@ -507,8 +630,8 @@ mail from (`gateway/src/users/email.ts`).
   Three are the old page's questions in the old page's words, translations included (`faq.q.1`, `faq.q.5` and
   `faq.q.10` in `i18n/`); the answers to the others say what the page already says elsewhere.
 - What they must not say. No prices and no quotas: the plans are in the code (free, and two paid), their
-  prices are not, and the owner does not want amounts on the page. No iPhone promise: "There is no iPhone app
-  yet." The memo question is asked as "Who can read my memos?" and answered "Only you", not "Can you read
+  prices are not, and the owner does not want amounts on the page. No iPhone promise in the answers: "There is
+  no iPhone app yet." (The owner has since put "App Store: coming soon" into the part where unimo is installed.) The memo question is asked as "Who can read my memos?" and answered "Only you", not "Can you read
   them?": the owner wants no line that has people wary of unimo itself.
 
 ## The day
@@ -519,7 +642,8 @@ sets beside `--night`). The top bar goes out with the first half and comes back 
 on the page, and no longer `is-night`). What follows the night stands on white whatever the visitor's theme
 (`color-scheme: light`), as the night stands on black.
 
-Then the last part: "Built by thinking.tools in the ♥ of Europe." in the page's largest words. The maker's name
+Then the part where unimo is installed (below, "Install"), and after it the last part: "Built by
+thinking.tools in the ♥ of Europe." in the page's largest words. The maker's name
 is not set but drawn: the lettering of thinking.tools' logo (`thinking/web/src/assets/images/logo1.svg`, the
 site's `logo1-….svg`) without the six strokes that stand left and right of it there, as the owner asked ("keep
 just text"). It is the page's `#thinking-tools` symbol, sized so that its small letters are as tall as the
@@ -544,6 +668,48 @@ Behind the words, Prague Castle drawn in characters, in soft grey:
   name says Fotolia). It is not in this repository. Whether a drawing made from it may be published is the
   owner's to settle; any other photograph of the same view can be drawn with the same command.
 
+## Install
+
+`#install`, the first part of the day: "Install unimo.", a line that says the seats are limited while it is a
+beta, and the bar. The bar's list is the download. This is the only place on the page a download is linked
+from, and the opening's button leads here.
+
+- A visitor first ticks that they know it is a beta and use it at their own risk. That is a checkbox
+  (`.install-check`, not drawn) whose label is the list's first row, and the styles open the list on the tick
+  (`:checked ~`), so it works without scripts. Closed, the rows take no room and no key reaches them. The tick
+  is not remembered: a new visit asks again.
+- The rows are links. One is chosen at a time, as in the apps: the row of the visitor's own system (`data-os`,
+  from the script in the head), until the pointer or a key is on another. Only the chosen row says what it
+  will do. The rows keep one order for everyone, so that a key goes through them as the eye does: the order
+  of the line under the opening's button, Android first.
+- Where a row leads. In the markup, to the newest release's page on the forge (`…/releases/latest`), which
+  never goes stale and is all a visitor without scripts gets. Once the box is ticked, `assets/install.js` asks
+  the release mirror for its manifest (`https://signed-release.unimo.app/latest.json`, the one the desktop app
+  updates itself from; the project's `signed-release`) and points the rows at the files: Windows and Linux at
+  the very files the manifest names, a Mac at that version's disk image on the forge, because the mirror has
+  only the bundle an installed Mac app updates itself with. Nothing is asked for before the tick. `assets/release.js` takes only addresses on the mirror and a version that is one;
+  `node tools/check-install.mjs` checks that.
+- The mirror has to allow the page to read the manifest: `header /latest.json Access-Control-Allow-Origin "*"`
+  in `signed-release/etc/Caddyfile`. Until that is deployed the question fails, the console says so, and the
+  rows keep the release pages.
+- Android has two rows. The first opens Obtainium, which the Android releases are made for
+  (`android-app/.forgejo/workflows/release.yml`). Its address is `obtainium://app/` and, encoded, the app as
+  Obtainium keeps one: its id (the Android app's `applicationId`), the forge's address, and `overrideSource`,
+  which names the kind of source. Obtainium does not know a Forgejo of our own by its address, and
+  `obtainium://add/` with the bare address leaves the visitor to pick the source by hand. The fields are read
+  off Obtainium's own source (`App.fromJson`, which also wants `additionalSettings`; the Forgejo source is
+  the class `Codeberg`). It has not been tried on a phone: try the row before publishing. Without Obtainium on
+  the phone that row does nothing, so the row chosen for a visitor on Android is the second: it leads to the
+  release page that has the APK.
+- Under the list, as the bar's pills: Google Play, F-Droid and the App Store, dimmed, which unimo is not in.
+  A line under the bar says "Coming soon", for everyone, and under a pointer a pill says it too, in place of
+  its name (`data-soon`, drawn by the styles and marked as not to be read out, so a reader hears the words
+  once). They are names in the page's own lettering and not the stores' badges, which Apple and Google allow
+  only for an app that is in the store.
+- Behind the bar lies the opening's aura (`.aura`), at half strength until the tick. The part lies over the
+  one after it (`.made` has the lower `z-index`), so the light runs out over that part's empty head instead
+  of ending on a line.
+
 ## The foot
 
 `<footer class="foot">`, on the same white: the company as thinking.tools names itself on its own site (name,
@@ -556,25 +722,67 @@ unimo has none of its own yet.
   one: it sets no cookies, and every file it loads is its own.
 - The last line carries the credit Ubuntu's wallpaper asks for (CC BY-SA 4.0), which the desk shows to
   Firefox on Ubuntu.
-- The links to `#about` and `#pricing` in the top bar still lead nowhere; the foot links only to parts that
-  exist.
+- The foot links only to parts that exist.
 
 ## Publishing
 
-The site is its files: nothing is built. What a server has to serve is written into `dist/` by
+The files run as they are (above, "Look at it"). What a server has to serve is built from them into `dist/`,
+which is not kept in git:
 
 ```bash
-node tools/dist.mjs
+bun install      # once: esbuild, the build's one dependency
+bun run build    # which runs: node tools/dist.mjs
 ```
 
-(`bun tools/dist.mjs` does the same.) It copies the page, its icons and `assets/` without the old page's files,
-and fails if a copied file names a file of the site that is not among the copies. `dist/` is not kept in git.
+The build (`tools/dist.mjs`) starts at the page and follows the names: every file the page names is published,
+and every file those name. A file nothing leads to, like those of the page before the rebuild, stays behind.
+On the way:
 
-It then goes to the server, into the folder Caddy serves:
+- **Each file is made small.** Scripts and styles by esbuild, the language files by writing them without their
+  spaces, the page by taking out its comments and making its own styles and script small. The whitespace
+  between the page's tags stays: the memo's key and what the bars hold are drawn with it (`white-space: pre`),
+  and compressed it is about one part in fifty of the page.
+- **A file under `assets/` is published under a name that carries a hash of what is in it**
+  (`assets/bar.3d1cc0b0.js`), and every mention of it is rewritten to that name: in the page, in the scripts
+  that import each other, in the share picture's address. The names a file mentions are part of what is in it,
+  so a change to `road.js` also renames the five scripts that import it, and the page's preloads follow.
+- **The languages' folder carries the hash itself**, over all its files (`assets/lang.c8c567f0/cs.json`): the
+  page puts a language file's address together while it runs, from the folder's name and the language's code.
+- **What stands at the site's root keeps its name**: the page, the icons and the manifest, which browsers ask
+  for by those names.
+
+The build finds a name by how it is written: in quotes or in a sheet's `url(…)`, from the site's root
+(`/assets/…`) or, in a script, from beside the script (`./…`). A name that ends at a folder's slash, as the
+languages' does, takes the whole folder. The build fails, and leaves `dist/` as it was:
+
+- if a named file is not there;
+- if files that carry a hash name each other in a circle;
+- if esbuild warns about a script or a sheet (it says where);
+- if what would be published still names a file in a way the build did not read: two addresses in one
+  `srcset`, a name without quotes, one with nothing in front (`url(apps/x.png)`), one with `?…` or `#…` behind,
+  one put together from parts while the page runs. Such a name works unbuilt and would lead nowhere built, so
+  it is refused rather than published.
+
+To look at what was built: `python3 tools/serve.py 5175 dist`. The build moves and restyles nothing: compared
+in a browser, element by element along the whole page, the built page stood and was styled as the unbuilt one,
+at a laptop's size and a phone's.
+
+Why not a bundler: Vite, which the apps are built with, was tried on this page. It wrote the preloaded scripts
+into the page itself, shipped the late stylesheet unminified and once more as one the first paint waits for,
+and left out the files the page names in ways it does not read (the castle's drawings, the share picture). A
+bundler re-cuts the scripts, and this page's order of loading is placed by hand ("What loads when"). So the
+files stay one to one, and esbuild only makes them small.
+
+`dist/` then goes to the server, into the folder Caddy serves:
 
 ```bash
-rsync -az --delete dist/ user@host:/srv/unimo.app/
+rsync -az dist/assets/ user@host:/srv/unimo.app/assets/
+rsync -az --delete-after dist/ user@host:/srv/unimo.app/
 ```
+
+Two steps, in this order. The first puts the new files beside the old ones, and nothing names them yet. The
+second replaces the page, which from then on names the new files, and takes away the old ones last. In one
+step rsync sends the page first, and for a moment the page would name files that have not arrived.
 
 And Caddy serves that folder as it is:
 
@@ -584,9 +792,11 @@ unimo.app {
 	encode zstd gzip
 	file_server
 
-	@pictures path *.avif *.png *.ico
-	@rest not path *.avif *.png *.ico
-	header @pictures Cache-Control "public, max-age=86400"
+	@named path /assets/*
+	@rest not path /assets/*
+	header @named Cache-Control "public, max-age=31536000, immutable" {
+		match status 2xx
+	}
 	header @rest Cache-Control "no-cache"
 }
 
@@ -597,10 +807,16 @@ www.unimo.app {
 
 - No `try_files … /index.html`: this is one page, and an address that names no file must be answered "not
   found", not with the page.
-- `no-cache` does not mean "keep no copy": the browser keeps one and asks each time whether it is still
-  current, which is answered in a few bytes. The files carry no version in their names, so without it a
-  returning visitor's browser could run an old copy of one script beside a new copy of another. Pictures are
-  asked for again after a day.
+- A file under `/assets/` never changes: what changes is published under another name. So a browser may keep
+  it for good and never ask again, and a returning visitor fetches only what is new.
+- `match status 2xx`: only a file that was found is kept for good. Without it, "not found" under `/assets/`
+  would carry the same header, and a browser could go on believing for a year that a file is missing: one that
+  comes back under its old name when a change is undone.
+- The page and the icons keep their names, so for them it is `no-cache`. That does not mean "keep no copy": the
+  browser keeps one and asks each time whether it is still current, which is answered in a few bytes. The page
+  is what names all the rest, so a new page is what brings a visitor the new files.
+- Someone reading the page while a new one goes up may ask for a file that has just gone: a picture further
+  down, another language. They get it after a reload.
 - Caddy gets and renews the certificate itself once the name points at the server. Where Caddy runs in
   Docker, the folder is one more volume of its service (`/srv/unimo.app:/srv/unimo.app:ro`).
 - This configuration has not been run: there was no Caddy on the machine it was written on. `caddy validate`
@@ -612,7 +828,8 @@ www.unimo.app {
 
 The colours are the apps' own tokens (`unimo-ui-lib`, `tokens.css`), written with `light-dark()`: light or dark
 follows the visitor's system. The only other colours are the nine stops of the logo's gradient, which also make
-the wallpaper on the laptop's screen where the page has no picture for the visitor's system.
+the wallpaper on the laptop's screen where the page has no picture for the visitor's system, and the greys of
+the drawn keys over the desk's caption about copying.
 The favicon files are the logo (`desktop-app/public/o-logo.png`) on white: a disc for browser tabs, a square for
 home screens.
 

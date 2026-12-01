@@ -1,5 +1,5 @@
 /**
- * The bar's road down the page. Scrolling types into the bar and its list answers: an app, a memo, a person.
+ * The bar's road down the page. Scrolling types into the bar and its list answers: an app, a memo, a file, a person.
  * With each of them the bar changes mode, as the app's does when it searches one kind of thing only.
  * Everything shown is markup in index.html; this file only decides how much of it shows at each point of the
  * road. Nothing runs on a timer: the picture depends on how far the page has scrolled and on nothing else, so
@@ -21,6 +21,7 @@ const modeParts = [...launcher.querySelectorAll('[data-in]')];
 /**
  * The road is a stretch for each take, and before the first a short one in which the bar has arrived at its
  * place and nothing is typed yet: a beat to take the page's tempo in. It is this long, in takes.
+ * "Usage" in the top bar lands where the first take stands typed, by these numbers (.js #usage, index.html).
  */
 const LEAD = 0.15;
 /** Of one take's stretch of the road, typing in fills the first part and typing back out the last. */
@@ -49,6 +50,9 @@ const takes = [...list.querySelectorAll('.take')].map(take => ({
   })),
 }));
 
+/** Says of a row whether it is there once `count` letters of its take's query have been typed. */
+const answersAt = count => ({ from, until }) => count >= from && count < until;
+
 /** The bar in its frame is this many of its own em tall, with a gap under it; a row of the list about this many. */
 const BAR_EMS = 3.5;
 const ROW_EMS = 3.375;
@@ -64,7 +68,7 @@ let roadStart = 0;
 function begin({ caughtAt, heldAt }) {
   const mostRows = Math.max(
     ...takes.flatMap(({ query, rows }) =>
-      [...query.textContent].map((_, i) => rows.filter(({ from, until }) => i + 1 >= from && i + 1 < until).length),
+      [...query.textContent].map((_, i) => rows.filter(answersAt(i + 1)).length),
     ),
   );
   const em = parseFloat(getComputedStyle(launcher).fontSize);
@@ -115,9 +119,11 @@ function draw(progress, isHeld) {
   launcher.toggleAttribute('data-typing', text !== '');
 
   // the list answers while the query is typed and held, and closes as it is typed back out
+  const isThere = answersAt(count);
   let answering = 0;
-  for (const { row, from, until } of rows) {
-    row.hidden = isErasing || count < from || count >= until;
+  for (const entry of rows) {
+    const { row } = entry;
+    row.hidden = isErasing || !isThere(entry);
     // the first row of a list is the selected one, as in the app
     row.classList.toggle('is-selected', !row.hidden && answering === 0);
     if (!row.hidden) answering++;
@@ -125,10 +131,14 @@ function draw(progress, isHeld) {
   list.hidden = answering === 0;
   for (const other of takes) other.take.hidden = other.take !== take;
 
-  // A caption comes with the first letter and stays until the next kind of thing is being typed. While the list
-  // is longer than one row it hangs over the caption's place, so the caption waits for it to narrow.
+  // A caption comes with the first letter and stays until the next kind of thing is being typed. A list longer
+  // than one row hangs over the caption's place, so the caption waits until the list has narrowed for good:
+  // to one row at most with these letters, and with every letter still to come. (A list that only opens at the
+  // second letter is empty at the first, and would let the caption in for that one letter.)
   const hasBegun = index > 0 || text !== '' || isErasing;
-  const current = hasBegun && answering <= 1 ? caption : null;
+  const hasNarrowed =
+    isErasing || letters.every((_, i) => i + 1 < count || rows.filter(answersAt(i + 1)).length <= 1);
+  const current = hasBegun && hasNarrowed ? caption : null;
   for (const other of captions) other.classList.toggle('is-current', other === current);
 
   // The bar is in its take's mode from that take's first letter until the next one's, the empty field in between

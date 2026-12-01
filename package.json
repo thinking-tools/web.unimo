@@ -1,0 +1,11 @@
+{
+  "name": "web-unimo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node tools/dist.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

@@ -1,7 +1,7 @@
 /**
- * Starts the page. The language, the menu, the name in the top bar and the download button belong to the first
- * screen and are seen to at once; what lies further down (the roads, the memo that seals itself, the clocks on
- * the drawn devices) starts once that screen has been painted.
+ * Starts the page. The language, the menu and the name in the top bar belong to the first screen and are seen
+ * to at once; what lies further down (the roads, the memo that seals itself, the clocks on the drawn devices,
+ * the downloads) starts once that screen has been painted.
  */
 import { lang, setLang } from './lang.js';
 
@@ -83,16 +83,6 @@ isWide.addEventListener('change', () => {
   watchHeadline(); // the bar is taller there
 });
 
-/* ── the download button ──────────────────────────────── */
-
-/** The button takes the address of the visitor's own system from the list under it. */
-function aimDownload() {
-  const os = root.dataset.os; // named by the script in the head, before first paint
-  const mine = os && document.querySelector(`.platforms a[data-os="${os}"]`);
-  if (mine) document.getElementById('download').href = mine.href;
-}
-
-aimDownload();
 watchHeadline();
 await showLang(askedLang ? spoken(twoLetters(askedLang)) : deviceLang);
 
@@ -113,6 +103,7 @@ requestAnimationFrame(() =>
         import('./features.js'),
         import('./clock.js'),
         import('./castle.js'),
+        import('./install.js'),
       ]);
     } catch (e) {
       console.error('[unimo] the scripts further down could not start', e);

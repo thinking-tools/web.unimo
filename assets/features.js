@@ -61,7 +61,8 @@ function decode(card) {
 /** The words of a text, each in a span of its own. A text the page has just repainted is plain again. */
 function wordsOf(text) {
   if (text.firstElementChild) return [...text.children];
-  const words = text.textContent.trim().split(/\s+/);
+  // at plain spaces only: what a no-break space joins is one word here too (French "100 %")
+  const words = text.textContent.trim().split(/[ \t\n]+/);
   text.textContent = '';
   text.classList.add('is-split'); // from here on its words are dim or lit, not the text as a whole
   return words.map((word, i) => {

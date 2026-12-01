@@ -12,6 +12,14 @@
 <meta property="og:description" content="Open apps, find people and memos, search the web and ask questions from one bar. Only your devices can read what it keeps.">
 <meta property="og:url" content="https://unimo.app/">
 <meta property="og:site_name" content="unimo">
+<meta property="og:type" content="website">
+<!-- drawn by tools/picture.swift from tools/og.html; apps keep a picture by its address, so a new one gets a new name -->
+<meta property="og:image" content="https://unimo.app/assets/og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="One line. All your devices. The unimo search bar, reading: Reserve a seat at unimo.app">
+<meta name="twitter:card" content="summary_large_image">
 <title data-i18n="title">unimo: one private search bar for your phone and computer</title>
 <link rel="canonical" href="https://unimo.app/">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
@@ -37,6 +45,7 @@
   --primary-foreground: light-dark(#fafafa, #171717);
   --secondary-foreground: light-dark(#171717, #fafafa);
   --accent: light-dark(#737373, #3b82f6);
+  --link: light-dark(#2563eb, #60a5fa);
   --border: light-dark(#d4d4d4, #3d3d3d);
   --ring: light-dark(#737373, #3b82f6);
   --secondary: light-dark(#f5f5f5, #262626);
@@ -58,7 +67,12 @@
   --heading-size: clamp(1.375rem, 1rem + 1.7vw, 2.25rem);
   --gap-download: clamp(1.75rem, 4.5svh, 2.75rem);
   --gap-bar: clamp(2.25rem, 7svh, 4.5rem);
-  --platform-lines: 2;
+  /* where the bar is held on its road: its stage is some 16rem tall, and this stands it just above the middle
+     of the screen, and never under the top bar */
+  --bar-hold: max(calc(var(--header) + 0.75rem), calc(50svh - 9.5rem));
+  /* the lines under the button: its first words on a line of their own, and the platforms on two, or on one on
+     a wide screen */
+  --platform-lines: 3;
   /* the size the bar is drawn at, what the app calls 1rem: life size on the narrowest phones, where a row has least room */
   --bar-scale: clamp(1rem, 5vw, 1.125rem);
   /* the gutters, kept clear of a phone's notch when it lies on its side */
@@ -70,15 +84,8 @@
   :root {
     --gutter: 1.5rem;
     --header: 4rem;
-    --platform-lines: 1;
+    --platform-lines: 2;
     --bar-scale: 1.25rem;
-  }
-}
-
-/* on the narrowest phones the line of platforms takes a third line in some languages */
-@media (width < 21rem) {
-  :root {
-    --platform-lines: 3;
   }
 }
 
@@ -125,6 +132,12 @@ body {
 
 :target {
   scroll-margin-top: calc(var(--header) + 1rem);
+}
+
+/* "Usage" in the top bar: where the bar takes the place it is held at, which is where the story of what unimo
+   does begins. It runs from there to Features. */
+#usage {
+  scroll-margin-top: calc(var(--bar-hold) - var(--gap-bar));
 }
 
 [hidden] {
@@ -575,8 +588,7 @@ h1 span {
   text-underline-offset: 0.22em;
 }
 
-.platforms a[href]:hover,
-.platforms:target a {
+.platforms a[href]:hover {
   color: var(--foreground);
 }
 
@@ -962,6 +974,11 @@ h1 span {
   line-height: 1.4;
 }
 
+/* a web address in a memo's text, in the apps' colour for a link (unimo-ui-lib, linked-text.css) */
+.result-link {
+  color: var(--link);
+}
+
 /* the selected row names what Return will do, and only that row */
 .result:not(.is-selected) .result-hint {
   display: none;
@@ -1019,17 +1036,23 @@ h1 span {
 @media (height >= 30rem) and (prefers-reduced-motion: no-preference) {
   .js .stage {
     position: sticky;
-    /* the stage is some 16rem tall: this stands it just above the middle of the screen, and never under the top bar */
-    top: max(calc(var(--header) + 0.75rem), calc(50svh - 9.5rem));
+    top: var(--bar-hold);
     z-index: 1;
   }
 
-  /* Nothing but distance to scroll through: some four fifths of a screen for each of the three things the bar
+  /* "Usage" lands a little way down the bar's road, where the first thing is typed and its caption stands:
+     past the stretch in which the bar only arrives, and well before the letters go again (LEAD, TYPED_IN_BY
+     and ERASED_FROM in bar.js, of a road of 350svh for four takes). */
+  .js #usage {
+    scroll-margin-top: calc(var(--bar-hold) - var(--gap-bar) - 60svh);
+  }
+
+  /* Nothing but distance to scroll through: some four fifths of a screen for each of the four things the bar
      shows, and a little before the first, for the bar to arrive in. */
   .js .journey::after {
     content: '';
     display: block;
-    height: 265svh;
+    height: 350svh;
   }
 
   /* The captions take turns in one place, under the room a list of one row needs. The tallest such row is the
@@ -1115,11 +1138,13 @@ h1 span {
 
 /* The scenes further down (the desk's, the sealed memo's, the quiet phone's, the finale's) are drawn by
    /assets/unimo.css, which arrives after the first paint. Until it has, they are held back and their captions
-   read as plain text. */
+   read as plain text. So is the bar that unimo is installed from: it is that sheet which places its aura and
+   keeps its downloads behind the checkbox. */
 .desk-scene,
 .seal-scene,
 .quiet-scene,
-.finale-scene {
+.finale-scene,
+.install-stage {
   display: none;
 }
 
@@ -1151,6 +1176,9 @@ h1 span {
     : /Linux|X11/.test(ua) ? 'linux'
     : '';
   if (os) root.dataset.os = os;
+  // The keys that copy and paste are named as the visitor's own keyboard names them: ⌘ on anything of Apple's,
+  // Ctrl on everything else. The desk's caption shows them.
+  if (/Macintosh|iPhone|iPad|iPod/.test(ua)) root.dataset.keys = 'apple';
   // Which Linux it is, a browser mostly keeps to itself: Firefox on Ubuntu says so, and little else does. Where it
   // is known, the desk's laptop shows that system's own wallpaper.
   if (os === 'linux' && /Ubuntu/.test(ua)) root.dataset.distro = 'ubuntu';
@@ -1190,6 +1218,8 @@ h1 span {
 <link rel="modulepreload" href="/assets/features.js" fetchpriority="low">
 <link rel="modulepreload" href="/assets/clock.js" fetchpriority="low">
 <link rel="modulepreload" href="/assets/castle.js" fetchpriority="low">
+<link rel="modulepreload" href="/assets/install.js" fetchpriority="low">
+<link rel="modulepreload" href="/assets/release.js" fetchpriority="low">
 <!-- and should the scripts fail to arrive at all, the page falls back the same way -->
 <script type="module" src="/assets/unimo.js" onerror="document.documentElement.classList.remove('js')"></script>
 </head>
@@ -1213,6 +1243,8 @@ h1 span {
   <symbol id="glyph-search" viewBox="0 0 24 24" fill-rule="evenodd"><path d="M10 1C5.03 1 1 5.03 1 10C1 14.97 5.03 19 10 19C12.13 19 14.08 18.26 15.62 17.03L20.29 21.71C20.68 22.1 21.32 22.1 21.71 21.71C22.1 21.32 22.1 20.68 21.71 20.29L17.03 15.62C18.26 14.08 19 12.13 19 10C19 5.03 14.97 1 10 1ZM3 10C3 6.13 6.13 3 10 3C13.87 3 17 6.13 17 10C17 13.87 13.87 17 10 17C6.13 17 3 13.87 3 10Z"/></symbol>
   <symbol id="glyph-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5L9.5 18L20 6.5"/></symbol>
   <symbol id="glyph-apps" viewBox="0 0 24 24" fill-rule="evenodd"><path d="M3 2C2.45 2 2 2.45 2 3V10C2 10.55 2.45 11 3 11H10C10.55 11 11 10.55 11 10V3C11 2.45 10.55 2 10 2H3ZM4 9V4H9V9H4Z"/><path d="M14 2C13.45 2 13 2.45 13 3V10C13 10.55 13.45 11 14 11H21C21.55 11 22 10.55 22 10V3C22 2.45 21.55 2 21 2H14ZM15 9V4H20V9H15Z"/><path d="M13 14C13 13.45 13.45 13 14 13H21C21.55 13 22 13.45 22 14V21C22 21.55 21.55 22 21 22H14C13.45 22 13 21.55 13 21V14ZM15 15V20H20V15H15Z"/><path d="M3 13C2.45 13 2 13.45 2 14V21C2 21.55 2.45 22 3 22H10C10.55 22 11 21.55 11 21V14C11 13.45 10.55 13 10 13H3ZM4 20V15H9V20H4Z"/></symbol>
+  <symbol id="glyph-lock" viewBox="0 0 24 24" fill-rule="evenodd"><path d="M6 10V7C6 5.41 6.63 3.88 7.76 2.76C8.88 1.63 10.41 1 12 1C13.59 1 15.12 1.63 16.24 2.76C17.37 3.88 18 5.41 18 7V10H19C20.66 10 22 11.34 22 13V20C22 21.66 20.66 23 19 23H5C3.34 23 2 21.66 2 20V13C2 11.34 3.34 10 5 10H6ZM9.17 4.17C9.92 3.42 10.94 3 12 3C13.06 3 14.08 3.42 14.83 4.17C15.58 4.92 16 5.94 16 7V10H8V7C8 5.94 8.42 4.92 9.17 4.17ZM5 12C4.45 12 4 12.45 4 13V20C4 20.55 4.45 21 5 21H19C19.55 21 20 20.55 20 20V13C20 12.45 19.55 12 19 12H5Z"/></symbol>
+  <symbol id="glyph-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6a2 2 0 0 1 2-2h4.17a2 2 0 0 1 1.41.59l1.82 1.82a2 2 0 0 0 1.41.59H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z"/></symbol>
   <symbol id="glyph-people" viewBox="0 0 24 24" fill-rule="evenodd"><path d="M9 0C5.96 0 3.5 2.46 3.5 5.5C3.5 8.54 5.96 11 9 11C12.04 11 14.5 8.54 14.5 5.5C14.5 2.46 12.04 0 9 0ZM5.5 5.5C5.5 3.57 7.07 2 9 2C10.93 2 12.5 3.57 12.5 5.5C12.5 7.43 10.93 9 9 9C7.07 9 5.5 7.43 5.5 5.5Z"/><path d="M15.5 0C14.95 0 14.5 0.45 14.5 1C14.5 1.55 14.95 2 15.5 2C17.43 2 19 3.57 19 5.5C19 7.43 17.43 9 15.5 9C14.95 9 14.5 9.45 14.5 10C14.5 10.55 14.95 11 15.5 11C18.54 11 21 8.54 21 5.5C21 2.46 18.54 0 15.5 0Z"/><path d="M19.08 14.02C19.3 13.51 19.89 13.28 20.4 13.5C22.52 14.42 24 16.54 24 19V21C24 21.55 23.55 22 23 22C22.45 22 22 21.55 22 21V19C22 17.36 21.01 15.95 19.6 15.33C19.09 15.11 18.86 14.52 19.08 14.02Z"/><path d="M6 13C2.69 13 0 15.69 0 19V21C0 21.55 0.45 22 1 22C1.55 22 2 21.55 2 21V19C2 16.79 3.79 15 6 15H12C14.21 15 16 16.79 16 19V21C16 21.55 16.45 22 17 22C17.55 22 18 21.55 18 21V19C18 15.69 15.31 13 12 13H6Z"/></symbol>
   <symbol id="glyph-globe" viewBox="0 0 24 24" fill-rule="evenodd"><path d="M12 1.5C5.92 1.5 1 6.42 1 12.5C1 18.58 5.92 23.5 12 23.5C18.08 23.5 23 18.58 23 12.5C23 6.42 18.08 1.5 12 1.5ZM9.73 3.79C6.17 4.72 3.47 7.76 3.05 11.5H7.05C7.27 8.74 8.2 6.08 9.73 3.79ZM14.27 3.79C15.8 6.08 16.73 8.74 16.95 11.5H20.95C20.53 7.76 17.83 4.72 14.27 3.79ZM14.94 11.5C14.69 8.79 13.67 6.2 12 4.05C10.33 6.2 9.31 8.79 9.06 11.5H14.94ZM9.06 13.5H14.94C14.69 16.21 13.67 18.8 12 20.95C10.33 18.8 9.31 16.21 9.06 13.5ZM7.05 13.5H3.05C3.47 17.24 6.17 20.28 9.73 21.21C8.2 18.92 7.27 16.26 7.05 13.5ZM14.27 21.21C15.8 18.92 16.73 16.26 16.95 13.5H20.95C20.53 17.24 17.83 20.28 14.27 21.21Z"/></symbol>
   <symbol id="glyph-image" viewBox="0 0 24 24" fill-rule="evenodd"><path d="M8 10C9.1 10 10 9.1 10 8C10 6.9 9.1 6 8 6C6.9 6 6 6.9 6 8C6 9.1 6.9 10 8 10Z"/><path d="M2 5C2 3.34 3.34 2 5 2H19C20.66 2 22 3.34 22 5V19C22 20.66 20.66 22 19 22H5C3.34 22 2 20.66 2 19V5ZM5 4C4.45 4 4 4.45 4 5V17.59L9.29 12.29C9.68 11.9 10.32 11.9 10.71 12.29L12.5 14.09L20 6.59V5C20 4.45 19.55 4 19 4H5ZM20 9.41L13.21 16.21C12.82 16.6 12.18 16.6 11.79 16.21L10 14.41L4.53 19.88C4.67 19.96 4.83 20 5 20H19C19.55 20 20 19.55 20 19V9.41Z"/></symbol>
@@ -1232,9 +1264,9 @@ h1 span {
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h16"/><path d="M4 15.5h16"/></svg>
     </button>
     <nav class="menu" id="menu" popover>
-      <a href="#about" data-i18n="nav.about">About</a>
+      <a href="#usage" data-i18n="nav.usage">Usage</a>
       <a href="#features" data-i18n="nav.features">Features</a>
-      <a href="#faq" data-i18n="">FAQ</a>
+      <a href="#faq" data-i18n="nav.faq">FAQ</a>
       <div class="lang">
         <span class="lang-name" aria-hidden="true">English</span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
@@ -1267,10 +1299,9 @@ h1 span {
     </h1>
 
     <!-- One button: a seat in the beta, which is taken by installing the app and signing up in it. So the button
-         leads to the download for the visitor's own system. The script in the head names that system, the
-         stylesheet shows its mark, and unimo.js copies the address from the list below. Without a known system
-         the button has no mark and points at that list. -->
-    <a class="download" id="download" href="#platforms">
+         leads to where unimo is installed (#install, near the end of the page). The script in the head names
+         the visitor's system and the stylesheet shows its mark; without a known system the button has none. -->
+    <a class="download" href="#install">
       <svg class="os" data-for="android" aria-hidden="true"><use href="#os-android"/></svg>
       <svg class="os" data-for="mac" aria-hidden="true"><use href="#os-mac"/></svg>
       <svg class="os" data-for="windows" aria-hidden="true"><use href="#os-windows"/></svg>
@@ -1278,17 +1309,18 @@ h1 span {
       <span data-i18n="cta">Reserve a seat</span>
     </a>
 
-    <!-- The download addresses live here and nowhere else. After a release, change the version in these five:
-         GrapheneOS runs the Android app, so that file is named twice. The web app has no address yet, and
-         stands here as a link still to be made. -->
-    <p class="platforms" id="platforms">
-      <span data-i18n="avail.lead">Available on</span>
+    <!-- What unimo runs on. Every name leads where the button does: the downloads themselves are in #install
+         and nowhere else, behind its checkbox. The web app has no address yet, and stands here as a link still
+         to be made. The line's first words say what the button above means by a seat: the beta takes a limited
+         number of accounts for now. -->
+    <p class="platforms">
+      <span data-i18n="avail.lead">Limited seats now open on</span>
       <br />
-      <a data-os="android" href="https://code.nolog.cz/thinking.tools/android-unimo-app/releases/download/v0.0.5/unimo-v0.0.5.apk"><svg class="os" aria-hidden="true"><use href="#os-android"/></svg><span>Android</span></a>,
-      <a href="https://code.nolog.cz/thinking.tools/android-unimo-app/releases/download/v0.0.5/unimo-v0.0.5.apk"><svg class="os" aria-hidden="true"><use href="#os-grapheneos"/></svg><span>GrapheneOS</span></a>,
-      <a data-os="mac" href="https://code.nolog.cz/thinking.tools/unimo-desktop-app/releases/download/v0.0.9/unimo_0.0.9_universal.dmg"><svg class="os" aria-hidden="true"><use href="#os-mac"/></svg><span>Mac</span></a>,
-      <a data-os="windows" href="https://code.nolog.cz/thinking.tools/unimo-desktop-app/releases/download/v0.0.9/unimo_0.0.9_x64-setup.exe"><svg class="os" aria-hidden="true"><use href="#os-windows"/></svg><span>Windows</span></a>,
-      <a data-os="linux" href="https://code.nolog.cz/thinking.tools/unimo-desktop-app/releases/download/v0.0.9/unimo_0.0.9_amd64.AppImage"><svg class="os" aria-hidden="true"><use href="#os-linux"/></svg><span>Linux</span></a>
+      <a href="#install"><svg class="os" aria-hidden="true"><use href="#os-android"/></svg><span>Android</span></a>,
+      <a href="#install"><svg class="os" aria-hidden="true"><use href="#os-grapheneos"/></svg><span>GrapheneOS</span></a>,
+      <a href="#install"><svg class="os" aria-hidden="true"><use href="#os-mac"/></svg><span>Mac</span></a>,
+      <a href="#install"><svg class="os" aria-hidden="true"><use href="#os-windows"/></svg><span>Windows</span></a>,
+      <a href="#install"><svg class="os" aria-hidden="true"><use href="#os-linux"/></svg><span>Linux</span></a>
       <span data-i18n="avail.and">and</span>
       <a><svg class="os" aria-hidden="true"><use href="#glyph-globe"/></svg><span>Web</span></a>
     </p>
@@ -1296,6 +1328,7 @@ h1 span {
 
   <!-- What the bar does, shown on the bar itself. Everything it will ever show is written out here; bar.js only
        decides how much of it shows at each point of the road. -->
+  <div id="usage"></div>
   <section class="stage">
     <!-- the aura behind the bar: the mark's colours, out of focus -->
     <div class="aura" aria-hidden="true"></div>
@@ -1306,8 +1339,8 @@ h1 span {
         <div class="launcher-bar">
           <!-- the mode button: the bar is in the mode of what is being typed (the take's data-mode), and before
                anything is, it searches everything. The same goes for the placeholders. -->
-          <span class="launcher-button"><span class="rings" data-in="all"></span><svg viewBox="0 0 24 24" data-in="apps" hidden><use href="#glyph-apps"/></svg><svg viewBox="0 0 24 24" data-in="notes" hidden><use href="#glyph-note"/></svg><svg viewBox="0 0 24 24" data-in="contacts" hidden><use href="#glyph-people"/></svg></span>
-          <span class="launcher-field"><span class="launcher-typed"></span><span class="launcher-caret"></span><span class="launcher-placeholder" data-in="all" data-i18n="bar.placeholder">Search anything…</span><span class="launcher-placeholder" data-in="apps" data-i18n="bar.placeholder.apps" hidden>Search apps…</span><span class="launcher-placeholder" data-in="notes" data-i18n="bar.placeholder.notes" hidden>Search notes…</span><span class="launcher-placeholder" data-in="contacts" data-i18n="bar.placeholder.contacts" hidden>Search contacts…</span></span>
+          <span class="launcher-button"><span class="rings" data-in="all"></span><svg viewBox="0 0 24 24" data-in="apps" hidden><use href="#glyph-apps"/></svg><svg viewBox="0 0 24 24" data-in="notes" hidden><use href="#glyph-note"/></svg><svg viewBox="0 0 24 24" data-in="files" hidden><use href="#glyph-folder"/></svg><svg viewBox="0 0 24 24" data-in="contacts" hidden><use href="#glyph-people"/></svg></span>
+          <span class="launcher-field"><span class="launcher-typed"></span><span class="launcher-caret"></span><span class="launcher-placeholder" data-in="all" data-i18n="bar.placeholder">Search anything…</span><span class="launcher-placeholder" data-in="apps" data-i18n="bar.placeholder.apps" hidden>Search apps…</span><span class="launcher-placeholder" data-in="notes" data-i18n="bar.placeholder.notes" hidden>Search notes…</span><span class="launcher-placeholder" data-in="files" data-i18n="bar.placeholder.files" hidden>Search files…</span><span class="launcher-placeholder" data-in="contacts" data-i18n="bar.placeholder.contacts" hidden>Search contacts…</span></span>
           <span class="launcher-button">
             <svg class="when-empty" viewBox="0 0 24 24"><use href="#glyph-more"/></svg>
             <svg class="when-typing" viewBox="0 0 24 24"><use href="#glyph-clear"/></svg>
@@ -1328,9 +1361,21 @@ h1 span {
           </div>
           <div class="take" data-caption="1" data-mode="notes" hidden>
             <span class="take-query">todo</span>
-            <div class="result"><span class="result-icon"><svg viewBox="0 0 24 24"><use href="#glyph-note"/></svg></span><span class="result-body"><span class="result-description">todo cook Gennaro's Speedy Spaghetti https://www.youtube.com/watch?v=dQw4w9WgXcQ</span></span></div>
+            <!-- the address in the memo is a link, as the apps draw one in a memo's text -->
+            <div class="result"><span class="result-icon"><svg viewBox="0 0 24 24"><use href="#glyph-note"/></svg></span><span class="result-body"><span class="result-description">todo cook Gennaro's Speedy Spaghetti <span class="result-link">https://www.youtube.com/watch?v=dQw4w9WgXcQ</span></span></span></div>
           </div>
-          <div class="take" data-caption="2" data-mode="contacts" hidden>
+          <!-- Files, which the desktop app finds by name wherever on the computer they lie, from the second
+               letter on. A row is the name and, under it, the folder it is in (the app writes home as ~). The
+               list narrows as the apps' does, down to the one folder that was filed where nobody would look.
+               A path says where it may break, so that a narrow bar does not break it inside a name. -->
+          <div class="take" data-caption="2" data-mode="files" hidden>
+            <span class="take-query">world</span>
+            <div class="result" data-until="4"><span class="result-icon"><svg viewBox="0 0 24 24"><use href="#glyph-folder"/></svg></span><span class="result-body"><span class="result-title">Work</span><span class="result-description">~/<wbr>Documents</span></span><span class="result-hint"><span data-i18n="take.open">Open</span><kbd>↵</kbd></span></div>
+            <div class="result" data-until="3"><span class="result-icon"><svg viewBox="0 0 24 24"><use href="#glyph-folder"/></svg></span><span class="result-body"><span class="result-title">Woof</span><span class="result-description">~/<wbr>Pictures</span></span><span class="result-hint"><span data-i18n="take.open">Open</span><kbd>↵</kbd></span></div>
+            <div class="result" data-until="4"><span class="result-icon"><svg viewBox="0 0 24 24"><use href="#glyph-folder"/></svg></span><span class="result-body"><span class="result-title">Workout plan (unused)</span><span class="result-description">~/<wbr>Documents</span></span><span class="result-hint"><span data-i18n="take.open">Open</span><kbd>↵</kbd></span></div>
+            <div class="result"><span class="result-icon"><svg viewBox="0 0 24 24"><use href="#glyph-folder"/></svg></span><span class="result-body"><span class="result-title">World domination plans</span><span class="result-description">~/<wbr>Documents/<wbr>Taxes</span></span><span class="result-hint"><span data-i18n="take.open">Open</span><kbd>↵</kbd></span></div>
+          </div>
+          <div class="take" data-caption="3" data-mode="contacts" hidden>
             <!-- everyone whose name begins with the first letter, and from the second on only one of them. The
                  first row of a list is the selected one (bar.js marks it), and only that row names what Return
                  will do: copy the number of someone known by a phone number, open Signal for someone known
@@ -1356,6 +1401,10 @@ h1 span {
         <p data-i18n="does.memos.p">Jot one down on the phone. Find it at your desk.</p>
       </div>
       <div class="does-step">
+        <h2 data-i18n="does.files.t">Files</h2>
+        <p data-i18n="does.files.p">Any file or folder on your computer, by name. However deep you buried it.</p>
+      </div>
+      <div class="does-step">
         <h2 data-i18n="does.people.t">Folks</h2>
         <p data-i18n="does.people.p">Synced all contacts, on all your devices. Yes, your computers too.</p>
       </div>
@@ -1369,14 +1418,15 @@ h1 span {
        where the question is put to the agent. The steps:
        0 at rest · 1 a message on the phone · 2 and on the laptop · 3 copied on the phone
        4 pasted into the laptop's bar, and the bar appears below with the same words in it
-       5 the agent is picked · 6 to 9 it thinks, while the caption says what holds meanwhile · 10 it answers
-       11 the answer is searched for on the web · 12 pictures are picked · 13 and shown.
-       The stage is held for steps 0 to 4. Then it scrolls on: the devices leave, and the caption and the bar
+       5 a file is put in the unimo folder on the laptop · 6 and is in the phone's bar
+       7 the agent is picked · 8 to 11 it works, while the caption says what holds meanwhile · 12 it answers
+       13 the answer is searched for on the web · 14 pictures are picked · 15 and shown.
+       The stage is held for steps 0 to 6. Then it scrolls on: the devices leave, and the caption and the bar
        (.ask) rise with the page to a place of their own, where they are held for the steps from data-from on.
        Each part that comes and goes says when: data-at="2" is there from step 2, data-until="4" gone again at
        step 4. desk.js works out the step and switches the parts on; data-still is the step it shows where
        nothing plays. Without scripts no part is on, which is the desk and the bar at rest. -->
-  <div class="desk" data-still="13">
+  <div class="desk" data-still="15">
     <section class="desk-stage" aria-labelledby="desk-title">
       <div class="desk-scene" aria-hidden="true">
         <div class="laptop">
@@ -1423,6 +1473,12 @@ h1 span {
                 <span class="app-tile"><span class="rings"></span></span>
                 <span class="message"><span class="message-head"><b>Brave Sir Robin</b><small data-i18n="desk.app">Messages</small></span><span data-i18n="desk.question">What is the capital of Assyria?</span></span>
               </div>
+              <!-- The unimo folder, as a window of no system in particular, and a file that is put in it. The
+                   file's name stays English in every language, as the memo and the folders in the bar do. -->
+              <div class="folder" data-at="5">
+                <span class="folder-head"><span class="rings"></span>unimo</span>
+                <span class="folder-file"><svg viewBox="0 0 24 24"><use href="#glyph-note"/></svg>Shrubbery.pdf</span>
+              </div>
             </div>
           </div>
           <div class="laptop-base"></div>
@@ -1435,14 +1491,18 @@ h1 span {
               <span class="message"><span class="message-head"><b>Brave Sir Robin</b><small data-i18n="desk.app">Messages</small></span><span><span class="picked" data-i18n="desk.question">What is the capital of Assyria?</span></span></span>
               <span class="chip" data-at="3" data-until="4" data-i18n="desk.copy">Copy</span>
             </div>
-            <div class="snack" data-at="4" data-i18n="desk.copied">Copied</div>
-            <div class="homebar"><span class="rings"></span><span data-i18n="bar.placeholder">Search anything…</span><svg viewBox="0 0 24 24"><use href="#glyph-more"/></svg></div>
+            <div class="snack" data-at="4" data-until="5" data-i18n="desk.copied">Copied</div>
+            <!-- The file, as the Android app lists one: its name, its size and age, and where it is kept
+                 (UnimoFileResult.java). The bar is in the mode that lists files: that mode's mark and hint
+                 (UnimoModeMenu.java). -->
+            <div class="file-hit" data-at="6"><svg viewBox="0 0 24 24"><use href="#glyph-note"/></svg><span><b>Shrubbery.pdf</b><small>240 kB · 1 min.</small></span><small>Drive</small></div>
+            <div class="homebar"><span class="rings in-all"></span><svg class="in-mode" data-at="6" viewBox="0 0 24 24"><use href="#glyph-folder"/></svg><span class="in-all" data-i18n="bar.placeholder">Search anything…</span><span class="in-mode" data-at="6" data-i18n="bar.placeholder.files">Search files…</span><svg viewBox="0 0 24 24"><use href="#glyph-more"/></svg></div>
           </div>
         </div>
       </div>
 
       <!-- The caption, and under it the bar. They stand under the scene, and stay behind when it scrolls away. -->
-      <div class="ask" data-from="5">
+      <div class="ask" data-from="7">
         <div class="captions">
           <div class="caption" data-at="0" data-until="1">
             <h2 id="desk-title" data-i18n="desk.h">Your phone and your computer, working as one.</h2>
@@ -1451,42 +1511,56 @@ h1 span {
             <h3 data-i18n="desk.notif.h">A message or call reaches your phone. <span>Your laptop shows it too.</span></h3>
             <p data-i18n="desk.notif.p"><b>You decide what travels.</b> Notifications have their own switch, and only your devices can read them.</p>
           </div>
+          <!-- Copy and paste: the sentence in two halves, and over each the keys that do it, named as the
+               visitor's own keyboard names them (the script in the head says which). A half is lit, and its
+               keys are down, for the step it is about. A key's legend is an attribute, which the styles
+               draw: the heading's own text stays the sentence, for a reader that takes the page without its
+               styles and for whoever copies it. -->
           <div class="caption" data-at="3" data-until="5">
-            <h3 data-i18n="desk.clip.h">Copy on your phone. <span>Paste on your laptop.</span></h3>
+            <h3 class="keyed">
+              <span class="keyed-half" data-at="3" data-until="4"><span class="keys" aria-hidden="true"><kbd data-legend="Ctrl" data-legend-apple="⌘" data-i18n-attr="data-legend:key.ctrl"></kbd><kbd data-legend="C"></kbd></span><span data-i18n="desk.clip.copy">Copy on your phone.</span></span>
+              <span class="keyed-half" data-at="4" data-until="5"><span class="keys" aria-hidden="true"><kbd data-legend="Ctrl" data-legend-apple="⌘" data-i18n-attr="data-legend:key.ctrl"></kbd><kbd data-legend="V"></kbd></span><span data-i18n="desk.clip.paste">Paste on your laptop.</span></span>
+            </h3>
             <p data-i18n="desk.clip.p"><b>Text and pictures.</b> What you copy on one device is ready to paste on the other. Clipboard sharing stays off until you switch it on.</p>
+          </div>
+          <!-- Files: what is put in the folder on a computer is in the phone's bar. It says no more than that:
+               the phone lists, opens and keeps files, and adds none; nothing is shared with anyone else. -->
+          <div class="caption" data-at="5" data-until="7">
+            <h3 data-i18n="desk.files.h">Put a file in your unimo folder. <span>It is on your phone too.</span></h3>
+            <p data-i18n="desk.files.p"><b>Your files, on all your devices.</b> Sealed like everything else. The folder stays off until you switch it on.</p>
           </div>
           <!-- The agent. Its name stays for as long as it is asked and thinks, and under the name, one at a time,
                what holds while it does. -->
-          <h3 class="topic" data-at="5" data-until="10" data-i18n="ask.h">Private AI.</h3>
-          <div class="caption is-under-topic" data-at="5" data-until="6">
+          <h3 class="topic" data-at="7" data-until="12" data-i18n="ask.h">Private AI.</h3>
+          <div class="caption is-under-topic" data-at="7" data-until="8">
             <h4 data-i18n="ask.start.h">Just ask.</h4>
             <p data-i18n="ask.start.p">The bar offers what to do with what you paste. Pick the agent, and it gets to work.</p>
           </div>
-          <div class="caption is-under-topic" data-at="6" data-until="7">
+          <div class="caption is-under-topic" data-at="8" data-until="9">
             <h4 data-i18n="ask.kept.h">Zero data retention.</h4>
             <p data-i18n="ask.kept.p">Your question is deleted as soon as it is answered, and never used for training. unimo keeps no record of who asked what.</p>
           </div>
-          <div class="caption is-under-topic" data-at="7" data-until="8">
+          <div class="caption is-under-topic" data-at="9" data-until="10">
             <h4 data-i18n="ask.law.h">Protected under EU law.</h4>
             <p data-i18n="ask.law.p">From question to answer, European privacy law applies.</p>
           </div>
-          <div class="caption is-under-topic" data-at="8" data-until="9">
+          <div class="caption is-under-topic" data-at="10" data-until="11">
             <h4 data-i18n="ask.safe.h">Protected from prompt injection.</h4>
             <p data-i18n="ask.safe.p">A web page can hide instructions meant to hijack an AI. unimo labels everything the agent reads, and when in doubt, it asks you.</p>
           </div>
-          <div class="caption is-under-topic" data-at="9" data-until="10">
+          <div class="caption is-under-topic" data-at="11" data-until="12">
             <h4 data-i18n="ask.checked.h">Verified across sources.</h4>
             <p data-i18n="ask.checked.p">For a fact that matters, it reads up to three different sites before it answers.</p>
           </div>
-          <div class="caption" data-at="10" data-until="11">
+          <div class="caption" data-at="12" data-until="13">
             <h3 data-i18n="ask.done.h">Answers, double-checked. <span>Questions, forgotten.</span></h3>
           </div>
           <!-- and then the web: the answer is looked up, first as pages, then as pictures -->
-          <div class="caption" data-at="11" data-until="12">
+          <div class="caption" data-at="13" data-until="14">
             <h3 data-i18n="web.h">You search the web. <span>It doesn’t search you.</span></h3>
             <p data-i18n="web.p"><b>Private web search.</b> The search engines get your words, never your name, and nothing is logged.</p>
           </div>
-          <div class="caption" data-at="12">
+          <div class="caption" data-at="14">
             <h3 data-i18n="web.img.h">Words or pictures. <span>One tap apart.</span></h3>
             <p data-i18n="web.img.p"><b>Images.</b> The pills under the bar turn the same search into pictures, just as privately.</p>
           </div>
@@ -1499,42 +1573,43 @@ h1 span {
         <div class="launcher" data-at="4" role="img" aria-label="The unimo search bar" data-i18n-attr="aria-label:bar.label">
           <div class="launcher-frame">
             <div class="launcher-bar">
-              <span class="launcher-button"><span class="rings in-all"></span><svg class="in-mode" data-at="6" data-until="11" viewBox="0 0 24 24"><use href="#glyph-sparkle"/></svg><svg class="in-mode" data-at="11" viewBox="0 0 24 24"><use href="#glyph-globe"/></svg></span>
-              <span class="launcher-field"><span class="launcher-typed" data-at="4" data-until="6" data-i18n="desk.question">What is the capital of Assyria?</span><span class="launcher-typed" data-at="11" data-i18n="web.q">Nineveh</span><span class="launcher-caret"></span><span class="launcher-placeholder in-all" data-i18n="bar.placeholder">Search anything…</span><span class="launcher-placeholder in-mode" data-at="6" data-until="11" data-i18n="desk.ask">Ask the agent…</span></span>
+              <span class="launcher-button"><span class="rings in-all"></span><svg class="in-mode" data-at="8" data-until="13" viewBox="0 0 24 24"><use href="#glyph-sparkle"/></svg><svg class="in-mode" data-at="13" viewBox="0 0 24 24"><use href="#glyph-globe"/></svg></span>
+              <span class="launcher-field"><span class="launcher-typed" data-at="4" data-until="8" data-i18n="desk.question">What is the capital of Assyria?</span><span class="launcher-typed" data-at="13" data-i18n="web.q">Nineveh</span><span class="launcher-caret"></span><span class="launcher-placeholder in-all" data-i18n="bar.placeholder">Search anything…</span><span class="launcher-placeholder in-mode" data-at="8" data-until="13" data-i18n="desk.ask">Ask the agent…</span></span>
               <span class="launcher-button">
                 <svg class="when-empty" viewBox="0 0 24 24"><use href="#glyph-more"/></svg>
                 <svg class="when-typing" viewBox="0 0 24 24"><use href="#glyph-clear"/></svg>
               </span>
             </div>
             <!-- what the bar offers to do with what is typed: the third is how a question reaches the agent -->
-            <div class="launcher-pills" data-at="4" data-until="6">
+            <div class="launcher-pills" data-at="4" data-until="8">
               <span><svg viewBox="0 0 24 24"><use href="#glyph-search"/></svg><span data-i18n="desk.pill.web">Search Web</span></span>
               <span><svg viewBox="0 0 24 24"><use href="#glyph-note"/></svg><span data-i18n="desk.pill.note">Add memo</span></span>
-              <span class="is-key"><svg viewBox="0 0 24 24"><use href="#glyph-sparkle"/></svg><span data-i18n="desk.pill.ask">Ask agent</span><i class="pick" data-at="5" data-until="6"></i></span>
+              <span class="is-key"><svg viewBox="0 0 24 24"><use href="#glyph-sparkle"/></svg><span data-i18n="desk.pill.ask">Ask agent</span><i class="pick" data-at="7" data-until="8"></i></span>
             </div>
-            <!-- the agent's run: the question, then its thinking, then the answer. While it thinks, the spinner
-                 turns in the row's icon, and once it has answered a check stands there, as the app marks a run
-                 that came to an end. -->
-            <div class="launcher-list" data-at="6" data-until="11">
-              <div class="result is-selected"><span class="result-icon"><canvas class="spinner" data-at="6" data-until="10"></canvas><svg class="done" data-at="10" viewBox="0 0 24 24"><use href="#glyph-check"/></svg></span><span class="result-body"><span class="result-title" data-i18n="desk.question">What is the capital of Assyria?</span><span class="agent-status" data-at="6" data-until="10" data-i18n="desk.thinking">Thinking…</span><span class="agent-reply" data-at="10" data-i18n="desk.answer">Nineveh. Three of three sources agree.</span></span></div>
+            <!-- the agent's run: the question, then what it is doing, then the answer. The line under the
+                 question names its steps as the Android app does (UnimoAgentTools.java): it thinks, checks a
+                 few sites, goes through what it found. While it works, the spinner turns in the row's icon,
+                 and once it has answered a check stands there, as the app marks a run that came to an end. -->
+            <div class="launcher-list" data-at="8" data-until="13">
+              <div class="result is-selected"><span class="result-icon"><canvas class="spinner" data-at="8" data-until="12"></canvas><svg class="done" data-at="12" viewBox="0 0 24 24"><use href="#glyph-check"/></svg></span><span class="result-body"><span class="result-title" data-i18n="desk.question">What is the capital of Assyria?</span><span class="agent-status" data-at="8" data-until="10" data-i18n="desk.thinking">Thinking…</span><span class="agent-status" data-at="10" data-until="11" data-i18n="desk.checking">Checking a few sites for “capital of Assyria”…</span><span class="agent-status" data-at="11" data-until="12" data-i18n="desk.reading">Going through what it found…</span><span class="agent-reply" data-at="12" data-i18n="desk.answer">Nineveh. Three of three sources agree.</span></span></div>
             </div>
             <!-- Searching the web, the bar offers more than there is room for: the pills keep their width and run
                  off the end, as they do in the app. The second turns the search into pictures. -->
-            <div class="launcher-pills is-long" data-at="11">
+            <div class="launcher-pills is-long" data-at="13">
               <span><svg viewBox="0 0 24 24"><use href="#glyph-search"/></svg><span data-i18n="desk.pill.web">Search Web</span></span>
-              <span><svg viewBox="0 0 24 24"><use href="#glyph-image"/></svg><span data-i18n="desk.pill.img">Images</span><i class="pick" data-at="12" data-until="13"></i></span>
+              <span><svg viewBox="0 0 24 24"><use href="#glyph-image"/></svg><span data-i18n="desk.pill.img">Images</span><i class="pick" data-at="14" data-until="15"></i></span>
               <span><svg viewBox="0 0 24 24"><use href="#glyph-note"/></svg><span data-i18n="desk.pill.note">Add memo</span></span>
               <span><svg viewBox="0 0 24 24"><use href="#glyph-sparkle"/></svg><span data-i18n="desk.pill.ask">Ask agent</span></span>
             </div>
             <!-- pages: a row is a page's title, its address, and what it says; the list runs on below what shows -->
-            <div class="launcher-list is-long" data-at="11" data-until="13">
+            <div class="launcher-list is-long" data-at="13" data-until="15">
               <div class="result result-web is-selected"><span class="result-icon"><img src="/assets/sites/wikipedia.png" alt="" width="160" height="160" decoding="async"></span><span class="result-body"><span class="result-title" data-i18n="web.r1.t">Nineveh - Wikipedia</span><span class="result-url" data-i18n="web.r1.u">en.wikipedia.org/wiki/Nineveh</span><span class="result-description" data-i18n="web.r1.d"><b>Nineveh</b> was an ancient Assyrian city on the east bank of the Tigris, across the river from today’s Mosul.</span></span><span class="result-hint"><span data-i18n="take.open">Open</span><kbd>↵</kbd></span></div>
               <div class="result result-web"><span class="result-icon"><img src="/assets/sites/britannica.png" alt="" width="48" height="48" decoding="async"></span><span class="result-body"><span class="result-title">Nineveh | History, Map, &amp; Significance</span><span class="result-url">britannica.com/place/Nineveh-ancient-city-Iraq</span><span class="result-description">Capital of the Assyrian empire at its height. <b>Nineveh</b> fell in 612 BC.</span></span></div>
               <div class="result result-web"><span class="result-icon"><img src="/assets/sites/worldhistory.png" alt="" width="57" height="57" decoding="async"></span><span class="result-body"><span class="result-title">Nineveh - World History Encyclopedia</span><span class="result-url">worldhistory.org/nineveh</span><span class="result-description">One of the great cities of antiquity, ringed by twelve kilometres of wall.</span></span></div>
             </div>
             <!-- pictures: tiles, each the shape of its picture, laid in rows that fill the width. Under each
                  picture lies the glyph the app shows for one that did not arrive. -->
-            <div class="launcher-list is-long is-mosaic" data-at="13">
+            <div class="launcher-list is-long is-mosaic" data-at="15">
               <div class="result-tile" style="--ratio: 1.6"><svg viewBox="0 0 24 24"><use href="#glyph-image"/></svg><img src="/assets/found/hall.avif" alt="" width="640" height="400" loading="lazy" decoding="async"><span class="result-caption"><span class="result-host">commons.wikimedia.org</span><span class="result-hint"><span data-i18n="take.open">Open</span><kbd>↵</kbd></span></span></div>
               <div class="result-tile" style="--ratio: 1"><svg viewBox="0 0 24 24"><use href="#glyph-image"/></svg><img src="/assets/found/bowl.avif" alt="" width="320" height="320" loading="lazy" decoding="async"></div>
               <div class="result-tile" style="--ratio: 0.75"><svg viewBox="0 0 24 24"><use href="#glyph-image"/></svg><img src="/assets/found/relief.avif" alt="" width="300" height="400" loading="lazy" decoding="async"></div>
@@ -1591,14 +1666,40 @@ h1 span {
              sealed once for real when this page was written, one character for each of the memo's own, which
              data-plain keeps. Two lines stand side by side where there is room, with the space between them. -->
         <div class="seal-memo" data-at="0" data-until="3">
-          <p class="seal-text">
-            <span class="seal-line" data-plain="todo cook Gennaro's">bgwIPRFhS9R6v7+znE9</span><span class="seal-gap" data-plain=" ">C</span><span class="seal-line" data-plain="Speedy Spaghetti">0t714RtkNJuVeQI6</span>
-            <span class="seal-line is-long" data-plain="https://www.youtube.com/watch?v=dQw4w9WgXcQ">LxMKODTLlT9pDL7Ng/a7FpxxhE06TwQRBh/WUPsls2Z</span>
-          </p>
-          <!-- What the memo links to stands for it: a video on the visitor's own devices, a blob like any other on
-               our server. The outline is drawn as the server has it, and data-plain is the video's; both are the
-               same curves with other numbers, and seal.js draws what lies between them. -->
+          <!-- The memo on a card of its own, and over the card a line that says what the card shows: an example
+               of a memo and, while the memo lies sealed on our server, that this browser did the sealing. That
+               is said only where it is true (seal.js). On the road the two take turns in the one place. -->
+          <div class="seal-note">
+            <div class="seal-status">
+              <p class="seal-label"><svg viewBox="0 0 24 24"><use href="#glyph-note"/></svg><span data-i18n="seal.example">Example of a memo</span></p>
+              <p class="seal-real" data-at="1" data-until="2"><svg viewBox="0 0 24 24"><use href="#glyph-lock"/></svg><span data-i18n="seal.real">Sealed by your browser, just now. The key never left this page.</span></p>
+            </div>
+            <p class="seal-text">
+              <span class="seal-line" data-plain="todo cook Gennaro's">bgwIPRFhS9R6v7+znE9</span><span class="seal-gap" data-plain=" ">C</span><span class="seal-line" data-plain="Speedy Spaghetti">0t714RtkNJuVeQI6</span>
+              <span class="seal-line is-long" data-plain="https://www.youtube.com/watch?v=dQw4w9WgXcQ">LxMKODTLlT9pDL7Ng/a7FpxxhE06TwQRBh/WUPsls2Z</span>
+            </p>
+          </div>
+          <!-- Where the memo is: the three places it is in, each drawn as what it is, on one line from the phone
+               to the laptop. What the memo links to stands for it and travels that line: a video on the
+               visitor's own devices, a blob like any other on our server. Its outline is drawn as the server
+               has it, and data-plain is the video's; both are the same curves with other numbers, and seal.js
+               draws what lies between them. The line is drawn by the styles: what is still to go, and over it,
+               in the mark's colours, what has been gone. A drawing says its own size, sixteen to the em, and
+               the styles scale it from that. -->
           <div class="seal-places">
+            <span class="seal-track"></span>
+            <span class="seal-place">
+              <svg class="seal-device" viewBox="0 0 52 80" width="52" height="80"><rect x="2" y="2" width="48" height="76" rx="10"/><path d="M19 71h14"/></svg>
+              <span data-i18n="seal.phone">On your phone</span>
+            </span>
+            <span class="seal-place is-here">
+              <svg class="seal-device" viewBox="1 -2 100 80" width="100" height="80"><path d="M24 60A20 20 0 1 1 27.28 20.27A24 24 0 0 1 73.82 25.09A18 18 0 1 1 80 60Z"/></svg>
+              <span data-i18n="seal.server">In unimo backup &amp; sync</span>
+            </span>
+            <span class="seal-place">
+              <svg class="seal-device" viewBox="0 0 104 80" width="104" height="80"><rect x="9" y="11" width="86" height="58" rx="6"/><path d="M2 75h100"/></svg>
+              <span data-i18n="seal.laptop">On your laptop</span>
+            </span>
             <span class="seal-carrier">
               <svg class="seal-cargo" viewBox="0 0 24 24">
                 <path class="seal-cargo-shape" d="M21.2 7.35C20.58 6.76 19.78 6.34 18.98 6.09C15.99 5.15 14.57 4.67 12 3.12C9.43 1.57 5.74 2.58 3.71 4.98C3.17 5.63 2.7 6.35 2.38 7.13C1.74 8.69 1.8 10.51 2.45 12C3.1 13.49 4.05 14.57 4.58 15.75C4.84 16.35 5.04 17 5.28 17.7C6.18 20.27 9.3 22.07 12 21.35C14.7 20.62 17.38 20.31 19.55 18.4C20.15 17.89 20.64 17.26 21.05 16.58C21.87 15.22 22.43 13.66 22.63 12C22.83 10.34 22.44 8.52 21.2 7.35Z" data-plain="M23.5 6.19C23.22 5.15 22.41 4.33 21.38 4.05C19.5 3.54 12 3.54 12 3.54C12 3.54 4.5 3.54 2.62 4.05C1.59 4.33 0.78 5.15 0.5 6.19C0 8.07 0 12 0 12C0 12 0 15.93 0.5 17.81C0.78 18.85 1.59 19.67 2.62 19.95C4.5 20.45 12 20.45 12 20.45C12 20.45 19.5 20.45 21.38 19.95C22.41 19.67 23.22 18.85 23.5 17.81C24 15.93 24 12 24 12C24 12 24 8.07 23.5 6.19Z"/>
@@ -1606,11 +1707,7 @@ h1 span {
                 <path class="seal-cargo-bytes" d="M9.05 5.55h2.4v2.4h-2.4zM5.55 9.05h2.4v2.4h-2.4zM12.55 9.05h2.4v2.4h-2.4zM16.05 9.05h2.4v2.4h-2.4zM9.05 12.55h2.4v2.4h-2.4zM12.55 12.55h2.4v2.4h-2.4zM12.55 16.05h2.4v2.4h-2.4z"/>
               </svg>
             </span>
-            <span data-i18n="seal.phone">On your phone</span>
-            <span class="is-here" data-i18n="seal.server">In unimo backup &amp; sync</span>
-            <span data-i18n="seal.laptop">On your laptop</span>
           </div>
-          <p class="seal-real" data-at="1" data-until="2" data-i18n="seal.real">Sealed by your browser, just now. The key never left this page.</p>
         </div>
         <!-- no password: a fingerprint, in the mark's colours. A light goes out through it from its middle, and where
              the light leaves it a ring sets out, as from a finger on glass -->
@@ -1776,7 +1873,7 @@ h1 span {
 
   <!-- Features: the long story above, short. Four panes, one for each of four things by name
        (synchronization, backups, security, privacy): a picture of the thing, its name and a claim set as one
-       headline, and three or four facts, each a few words that can be read alone with a line under them. No
+       headline, and three to five facts, each a few words that can be read alone with a line under them. No
        fact is said twice. Then, under the panes, what unimo does without.
        It stands on the finale's black and is not a road: it scrolls with the page. features.js lights a pane
        once its picture has come far enough up the screen (data-lights), which also sets the picture moving,
@@ -1804,6 +1901,7 @@ h1 span {
           <li><b data-i18n="feat.sync.2.k">Android, Mac, Windows, Linux</b><span data-i18n="feat.sync.2.d">GrapheneOS too. A web app is next.</span></li>
           <li><b data-i18n="feat.sync.3.k">You decide what travels</b><span data-i18n="feat.sync.3.d">The clipboard stays off until you switch it on. Notifications have their own switch.</span></li>
           <li><b data-i18n="feat.sync.4.k">Find it from any device</b><span data-i18n="feat.sync.4.d">A memo from your phone, a contact, a page you opened yesterday. A few letters in the bar.</span></li>
+          <li><b data-i18n="feat.sync.5.k">Files too</b><span data-i18n="feat.sync.5.d">Put a file in the unimo folder on your computer. It is in the bar on your phone.</span></li>
         </ul>
       </article>
       <!-- three copies of the memo as our server holds it, one for each place it is kept in. A write lands on
@@ -1935,6 +2033,59 @@ h1 span {
        it white while it is scrolled through (finale.js says how white, --day). -->
   <div class="dawn"></div>
   </div>
+
+  <!-- Install. The page is white again, as at its top, and here the seat is taken. The bar itself lists what
+       can be installed, to a visitor who has ticked that they know it is a beta: the tick is a checkbox, and
+       the styles open the list on it, so this works without scripts. A row leads to the newest release's page;
+       once the box is ticked, install.js asks unimo's release mirror for the newest files and points the rows
+       straight at them. The row of the visitor's own system is the one chosen at the start (the script in the
+       head names it). The rows stand in the order of the line under the opening's button. Last, the stores
+       unimo is not in yet, as the bar's pills. -->
+  <section class="install" id="install" aria-labelledby="install-title">
+    <h2 id="install-title" data-i18n="install.h">Install unimo.</h2>
+    <p class="install-note" data-i18n="install.p">Seats are limited while it is in beta.</p>
+    <input class="install-check" id="install-beta" type="checkbox" autocomplete="off">
+    <div class="install-stage">
+      <div class="aura" aria-hidden="true"></div>
+      <div class="launcher">
+        <div class="launcher-frame">
+          <div class="launcher-bar" aria-hidden="true">
+            <span class="launcher-button"><span class="rings"></span></span>
+            <span class="launcher-field"><span class="launcher-typed">unimo</span><span class="launcher-caret"></span></span>
+            <span class="launcher-button"><svg viewBox="0 0 24 24"><use href="#glyph-clear"/></svg></span>
+          </div>
+          <div class="launcher-list">
+            <label class="result install-consent" for="install-beta">
+              <span class="result-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#glyph-check"/></svg></span>
+              <span class="result-body"><span class="result-title" data-i18n="install.beta.k">It’s a beta, and I’m fine with that.</span><span class="result-description" data-i18n="install.beta.d">Things can break. I use it at my own risk.</span></span>
+            </label>
+            <!-- --i is a row's turn to come in. The first row hands Obtainium unimo's release page and names the
+                 kind of source it is (overrideSource: the forge is a Forgejo of our own, which Obtainium does
+                 not know by its address). The second is the row chosen for a visitor on Android: it works
+                 without Obtainium. -->
+            <div class="install-rows">
+              <div>
+                <a class="result" style="--i: 0" href="obtainium://app/%7B%22id%22%3A%22app.unimo.android%22%2C%22url%22%3A%22https%3A%2F%2Fcode.nolog.cz%2Fthinking.tools%2Fandroid-unimo-app%22%2C%22author%22%3A%22thinking.tools%22%2C%22name%22%3A%22unimo%22%2C%22additionalSettings%22%3A%22%7B%7D%22%2C%22overrideSource%22%3A%22Codeberg%22%7D"><span class="result-icon"><svg aria-hidden="true"><use href="#os-android"/></svg></span><span class="result-body"><span class="result-title">Android</span><span class="result-description" data-i18n="install.android">Through Obtainium, which updates unimo</span></span><span class="result-hint"><span data-i18n="take.open">Open</span><kbd aria-hidden="true">↵</kbd></span></a>
+                <a class="result" data-os="android" style="--i: 1" href="https://code.nolog.cz/thinking.tools/android-unimo-app/releases/latest"><span class="result-icon"><svg aria-hidden="true"><use href="#os-android"/></svg></span><span class="result-body"><span class="result-title">Android APK</span><span class="result-description" data-i18n="install.apk">To install by hand</span></span><span class="result-hint"><span data-i18n="install.get">Download</span><kbd aria-hidden="true">↵</kbd></span></a>
+                <a class="result" data-os="mac" style="--i: 2" href="https://code.nolog.cz/thinking.tools/unimo-desktop-app/releases/latest"><span class="result-icon"><svg aria-hidden="true"><use href="#os-mac"/></svg></span><span class="result-body"><span class="result-title">Mac</span><span class="result-description" data-i18n="install.mac">Disk image, for Apple and Intel chips</span></span><span class="result-hint"><span data-i18n="install.get">Download</span><kbd aria-hidden="true">↵</kbd></span></a>
+                <a class="result" data-os="windows" style="--i: 3" href="https://code.nolog.cz/thinking.tools/unimo-desktop-app/releases/latest"><span class="result-icon"><svg aria-hidden="true"><use href="#os-windows"/></svg></span><span class="result-body"><span class="result-title">Windows</span><span class="result-description" data-i18n="install.windows">Installer</span></span><span class="result-hint"><span data-i18n="install.get">Download</span><kbd aria-hidden="true">↵</kbd></span></a>
+                <a class="result" data-os="linux" style="--i: 4" href="https://code.nolog.cz/thinking.tools/unimo-desktop-app/releases/latest"><span class="result-icon"><svg aria-hidden="true"><use href="#os-linux"/></svg></span><span class="result-body"><span class="result-title">Linux</span><span class="result-description">AppImage</span></span><span class="result-hint"><span data-i18n="install.get">Download</span><kbd aria-hidden="true">↵</kbd></span></a>
+              </div>
+            </div>
+          </div>
+          <!-- Under the pointer a pill says what the line under the bar says: not yet. The words are an attribute
+               that the styles draw (data-soon) and mark as not to be read out, so a reader hears them once,
+               from that line. -->
+          <div class="launcher-pills install-stores">
+            <span data-soon="Coming soon" data-i18n-attr="data-soon:install.soon"><span>Google Play</span></span>
+            <span data-soon="Coming soon" data-i18n-attr="data-soon:install.soon"><span>F-Droid</span></span>
+            <span data-soon="Coming soon" data-i18n-attr="data-soon:install.soon"><span>App Store</span></span>
+          </div>
+        </div>
+      </div>
+      <p class="install-soon" data-i18n="install.soon">Coming soon</p>
+    </div>
+  </section>
 
   <!-- Who made it, and where: on white whatever the visitor's theme, over Prague Castle drawn in characters
        (tools/castle.mjs made the drawings, assets/castle.js fetches the one the screen has room for). The

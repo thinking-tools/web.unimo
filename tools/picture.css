@@ -1,0 +1,255 @@
+/* What the pictures in tools/ share (og.html, banner.html): the page's colours, its aura and its bar, copied from
+   index.html and assets/unimo.css. When the bar changes there, it changes here, and the pictures are drawn again
+   under new names. A picture sets its own size, where the aura stands and how large the bar is (--bar). */
+
+:root {
+  color-scheme: dark;
+  --foreground: #fafafa;
+  --quiet: rgb(250 250 250 / 0.65);
+  --link: #60a5fa;
+  --accent: #3b82f6;
+  --secondary: #262626;
+  font-family: system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+html,
+body {
+  margin: 0;
+  overflow: hidden;
+  background: #0a0a0a;
+  color: var(--foreground);
+}
+
+/* the aura, as on the page: the mark's brighter colours far out of focus, centred on the bar; --shape is its
+   height over its width */
+.aura {
+  position: absolute;
+  aspect-ratio: 1 / var(--shape);
+  translate: -50% -50%;
+  overflow: clip;
+}
+
+.aura::before {
+  --spot: #000, rgb(0 0 0 / 0.85) 25%, rgb(0 0 0 / 0.5) 50%, rgb(0 0 0 / 0.15) 75%, transparent;
+  content: '';
+  position: absolute;
+  inset: 50% 0 auto;
+  aspect-ratio: 1;
+  margin-top: -50%;
+  scale: 1 var(--shape);
+  background: conic-gradient(
+    from 30deg in oklab,
+    #99c2ff 20deg,
+    #2874d7 60deg 88deg,
+    #d3dd92 132deg 172deg,
+    #c83228 214deg 234deg,
+    #fb8841 270deg 294deg,
+    #99c2ff
+  );
+  mask-image:
+    radial-gradient(27% 27% at 50% 72%, var(--spot)), radial-gradient(27% 27% at 31% 39%, var(--spot)),
+    radial-gradient(27% 27% at 72% 52%, var(--spot)), radial-gradient(25% 25% at 63% 29%, var(--spot)),
+    radial-gradient(24% 24% at 27% 61%, var(--spot));
+}
+
+/* the bar, as the page draws it (index.html, .launcher), one em being --bar */
+.launcher {
+  position: relative;
+  font-size: var(--bar);
+  line-height: 1.6;
+}
+
+.launcher-frame {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25em;
+  padding: 0.25em;
+  border-radius: 1.375em;
+  background: linear-gradient(rgb(255 255 255 / 0.07), transparent 2.5em) rgb(0 0 0 / 0.22);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.16),
+    inset 0 0 0 1px rgb(255 255 255 / 0.06),
+    0 0 0 1px rgb(0 0 0 / 0.55),
+    0 1px 2px rgb(0 0 0 / 0.2),
+    0 4px 9px -1px rgb(0 0 0 / 0.3);
+  backdrop-filter: blur(1.5em) saturate(1.5);
+}
+
+/* over a list the frame's lower corners follow the list's */
+.launcher-frame:has(.launcher-list) {
+  border-end-start-radius: 1em;
+  border-end-end-radius: 1em;
+}
+
+.launcher-bar,
+.launcher-list {
+  background: rgb(22 24 28 / 0.58);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.09);
+}
+
+.launcher-bar {
+  display: flex;
+  align-items: center;
+  min-height: 2.25em;
+  border-radius: 1.125em;
+}
+
+.launcher-button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.25em;
+  height: 2.25em;
+}
+
+.launcher-button svg {
+  width: 1em;
+  height: 1em;
+  fill: currentColor;
+}
+
+.rings {
+  width: 1em;
+  height: 1em;
+  background: conic-gradient(
+    from 180deg,
+    #330f1f,
+    #c83228 12%,
+    #fb8841 25%,
+    #d3dd92 37%,
+    #59824f 50.48%,
+    #002414 62%,
+    #142847 74%,
+    #2874d7 87%,
+    #99c2ff 97%,
+    #330f1f
+  );
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='black' stroke-width='4'%3E%3Ccircle cx='50' cy='50' r='24'/%3E%3Ccircle cx='50' cy='50' r='32'/%3E%3Ccircle cx='50' cy='50' r='40'/%3E%3Ccircle cx='50' cy='50' r='48'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+.launcher-field {
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+.launcher-caret {
+  width: 0.125em;
+  height: 1.1875em;
+  margin-inline-end: -0.125em;
+  border-radius: 0.125em;
+  background: var(--foreground);
+  box-shadow: 0 0 1em rgb(250 250 250 / 0.55);
+}
+
+.launcher-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125em;
+  padding: 0.25em;
+  border-radius: 0.75em;
+}
+
+.result {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75em;
+  padding: 0.625em;
+  border-radius: 0.5em;
+}
+
+.result.is-selected {
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+}
+
+.result-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2em;
+  height: 2em;
+  overflow: hidden;
+  border-radius: 0.375em;
+  background: var(--secondary);
+  color: var(--quiet);
+}
+
+.result-icon svg {
+  width: 1.25em;
+  height: 1.25em;
+  fill: currentColor;
+}
+
+.result-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.initial {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  background: #f6d8ec;
+  color: #b8067c;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.result-contact .result-icon {
+  border-radius: 50%;
+}
+
+.result-app .result-icon {
+  overflow: visible;
+  border-radius: 0;
+  background: none;
+}
+
+.result-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.result-title {
+  font-size: 0.875em;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.result-description {
+  color: var(--quiet);
+  font-size: 0.875em;
+  line-height: 1.4;
+  text-wrap: balance; /* no word left alone on the memo's second line */
+}
+
+.result-link {
+  color: var(--link);
+}
+
+.result-hint {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: calc(0.375 * var(--bar));
+  height: calc(2 * var(--bar));
+  color: var(--quiet);
+  font-size: 0.875em;
+}
+
+.result-hint kbd {
+  min-width: calc(1.25 * var(--bar));
+  padding: 0 calc(0.25 * var(--bar));
+  border: 1px solid rgb(250 250 250 / 0.3);
+  border-radius: calc(0.25 * var(--bar));
+  font-family: inherit;
+  font-size: calc(0.75 * var(--bar));
+  line-height: calc(1.125 * var(--bar));
+  text-align: center;
+}

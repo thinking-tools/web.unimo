@@ -620,6 +620,20 @@
   fill: #ffffff;
 }
 
+/* In a mode the bar wears that mode's mark where its own stands, and that mode's hint, as the bar under the
+   scene does: a part marked in-mode is displayed once it is on, and the parts marked in-all step aside. */
+.homebar svg.in-mode {
+  width: 1.7em;
+  height: 1.7em;
+  margin-inline: 1.615em 1.19em; /* the rings' room, in the bar's em: theirs is 1.7 of it */
+  color: #ffffff;
+}
+
+.homebar [data-at]:not(.on),
+.homebar:has(.in-mode.on) .in-all {
+  display: none;
+}
+
 /* a message, as each system shows it: a card at the head of the phone's screen, a banner in the laptop's corner */
 .notice,
 .toast {
@@ -748,6 +762,79 @@
   margin-inline: auto;
 }
 
+/* The unimo folder: a window of the same sheet as the messages, in the part of the screen that the bar, the
+   banner and the phone leave free. Its file is put in a moment after the window is there. */
+.folder {
+  position: absolute;
+  z-index: 1;
+  top: 27em;
+  left: 5em;
+  display: flex;
+  flex-direction: column;
+  width: 54em;
+  height: 27em;
+  border-radius: 1.6em;
+  background: var(--sheet);
+  color: var(--foreground);
+  box-shadow: 0 0.8em 2em rgb(0 0 0 / 0.25);
+  -webkit-backdrop-filter: blur(2em);
+  backdrop-filter: blur(2em);
+}
+
+.folder-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.7em 0.9em;
+  border-bottom: 1px solid color-mix(in srgb, var(--foreground) 12%, transparent);
+  font-size: 1.65em;
+  font-weight: 600;
+}
+
+.folder-head .rings {
+  font-size: 1.25em;
+}
+
+.folder-file {
+  flex: 1;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.45em;
+  font-size: 1.65em;
+  font-weight: 500;
+  transition:
+    opacity 300ms ease-out 150ms,
+    translate 400ms cubic-bezier(0.2, 0, 0, 1) 150ms;
+}
+
+.folder:not(.on) .folder-file {
+  opacity: 0;
+  translate: 0 -2.5em;
+  transition-delay: 0ms;
+}
+
+.folder-file svg {
+  width: 4.4em;
+  height: 4.4em;
+  padding: 0.9em;
+  border-radius: 1em;
+  background: color-mix(in srgb, var(--foreground) 8%, transparent);
+  fill: color-mix(in srgb, var(--foreground) 75%, transparent);
+}
+
+/* the file on the phone: the row the quiet phone's bar finds things in (below), over this phone's bar */
+.file-hit {
+  position: absolute;
+  inset: auto 0.5em 6.4em;
+}
+
+.file-hit > span {
+  flex: 1;
+  display: grid;
+  min-width: 0;
+}
+
 /* a part of the scene is there only while it is on */
 .desk-scene [data-at] {
   transition:
@@ -758,6 +845,10 @@
 .desk-scene [data-at]:not(.on) {
   opacity: 0;
   translate: 0 -0.8em;
+}
+
+.desk-scene .file-hit:not(.on) {
+  translate: 0 0.8em;
 }
 
 /* on a wider screen the two stand side by side, the phone a little in front */
@@ -783,6 +874,14 @@
     top: 12cqw;
     left: 71cqw;
     font-size: 0.6cqw;
+  }
+
+  /* the folder stands under the bar's left half, clear of where Windows puts its message */
+  .folder {
+    top: 29em;
+    left: 8em;
+    width: 42em;
+    height: 25em;
   }
 
   /* Windows, with room for its ways: the apps in the middle of the bar, and a message in the corner above the
@@ -817,7 +916,7 @@
 }
 
 /* a heading's second sentence, a point made under a topic, and the note under either, in the quieter tone */
-.caption h3 span,
+.caption h3 > span,
 .caption.is-under-topic :is(h3, h4),
 .caption p {
   color: var(--quiet);
@@ -833,6 +932,101 @@
 .caption b {
   color: var(--foreground);
   font-weight: 600;
+}
+
+/* Copy and paste, the heading that names its keys. Its two sentences stand side by side as two halves, and over
+   each the keys that do it. A half takes the room its words want, and where the two do not fit on a line each
+   wraps within its own. Without a road the first half is the sentence and the second the quieter one, as in
+   every other heading; on the road a half is lit for the step it is about (below). */
+.keyed {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  justify-content: center;
+  align-items: start;
+  column-gap: 0.5em;
+}
+
+.keyed .keyed-half {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--quiet);
+  transition: color 200ms ease-out;
+}
+
+.keyed .keyed-half:where(:first-child) {
+  color: var(--foreground);
+}
+
+/* The keys, drawn as keys: a face lit along its upper edge, a hairline round it, and under it the side a key
+   shows while it is up (--travel, how far it goes down). A key's legend is written in its markup as an
+   attribute and drawn here, so it is no part of the heading's text. The first key of a pair has two, and
+   shows the visitor's own keyboard's: the script in the head has said which that is. */
+.keys {
+  --key: clamp(1.375rem, 1.1rem + 1vw, 1.75rem); /* a key's height, and a letter key's width */
+  --travel: 0.125rem;
+  --key-face: light-dark(#ececf0, #2b2d32);
+  --key-side: light-dark(#c6c6cd, #0e0f11);
+  --key-lit: light-dark(#2874d7, #99c2ff); /* the mark's blue, which the copied words are picked out in too */
+  display: flex;
+  gap: 0.25rem;
+  cursor: default;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.keys kbd {
+  display: grid;
+  place-items: center;
+  min-width: var(--key);
+  height: var(--key);
+  padding-inline: calc(0.28 * var(--key));
+  border: 1px solid transparent; /* an outline where a system paints its own colours and drops the shadows */
+  border-radius: calc(0.28 * var(--key));
+  background: linear-gradient(light-dark(#ffffff, rgb(255 255 255 / 0.1)), transparent) var(--key-face);
+  box-shadow:
+    inset 0 1px 0 light-dark(#ffffff, rgb(255 255 255 / 0.14)),
+    0 0 0 1px light-dark(rgb(0 0 0 / 0.14), rgb(0 0 0 / 0.8)),
+    0 var(--travel) 0 1px var(--key-side),
+    0 calc(var(--travel) + 0.125rem) 0.3rem light-dark(rgb(0 0 0 / 0.14), rgb(0 0 0 / 0.5));
+  color: var(--foreground);
+  font: 600 calc(0.46 * var(--key)) / 1 var(--font-sans);
+  letter-spacing: 0;
+  white-space: nowrap;
+  transition:
+    translate 90ms cubic-bezier(0.2, 0, 0, 1),
+    box-shadow 90ms cubic-bezier(0.2, 0, 0, 1),
+    background-color 150ms ease-out,
+    color 150ms ease-out;
+}
+
+.keys kbd::before {
+  content: attr(data-legend);
+}
+
+:root[data-keys='apple'] .keys kbd[data-legend-apple]::before {
+  content: attr(data-legend-apple);
+  font-size: 1.15em; /* the sign is drawn smaller than a letter */
+}
+
+/* down: the key has gone its travel, its side is out of sight, and its face and legend take the lit colour */
+.keyed-half.on kbd {
+  translate: 0 var(--travel);
+  background-color: color-mix(in srgb, var(--key-lit) 16%, var(--key-face));
+  box-shadow:
+    inset 0 1px 0 light-dark(#ffffff, rgb(255 255 255 / 0.14)),
+    0 0 0 1px color-mix(in srgb, var(--key-lit) 70%, transparent),
+    0 0 0 1px var(--key-side),
+    0 0 0 0.25rem color-mix(in srgb, var(--key-lit) 22%, transparent);
+  color: var(--key-lit);
+}
+
+/* where there is room for both halves on one line, the heading may be wider than the notes under the headings */
+@media (width >= 56rem) {
+  .captions .keyed {
+    margin-inline: -6rem;
+  }
 }
 
 /* The desk has two roads, held under the same conditions as the bar's (index.html) and played by desk.js. On the
@@ -853,12 +1047,12 @@
   }
 
   /* Both roads go at the chapters' pace, 55svh a step, so that the page keeps one tempo from the bar to the
-     end. The first has five steps, and starts three tenths of a screen before the stage is held (desk.js),
+     end. The first has seven steps, and starts three tenths of a screen before the stage is held (desk.js),
      which leaves this much to be held for. */
   .js .desk::after {
     content: '';
     display: block;
-    height: 245svh;
+    height: 355svh;
   }
 
   /* the second: nine steps, most with something to read */
@@ -906,6 +1100,33 @@
   /* the name stays put while the points under it change, so it only fades */
   .js .topic:not(.on) {
     translate: none;
+  }
+
+  /* Copy and paste: the half that is being done is the lit one. The keys stand over their half in the room
+     between the scene and the captions, and take none of the captions' own: the place the captions share is
+     as tall as its tallest, and the bar under it must not move down for a row of keys. */
+  .js .keyed .keyed-half {
+    position: relative;
+    color: var(--quiet);
+  }
+
+  .js .keyed .keyed-half.on {
+    color: var(--foreground);
+  }
+
+  .js .keys {
+    position: absolute;
+    bottom: calc(100% + 0.375rem);
+    left: 50%;
+    translate: -50% 0;
+  }
+
+  /* on a phone that room is small and the phone's foot stands right over it: the heading gives the keys a little
+     of its own, which keeps them clear of the drawing */
+  @media (width < 45rem) {
+    .js .keyed {
+      padding-top: 0.5rem;
+    }
   }
 }
 
@@ -1008,8 +1229,54 @@
   width: 100%;
 }
 
-/* The memo, in the type of a thing typed: every character is as wide as every other, so one can take another's
-   place without anything moving. As the markup has it, it is sealed, which is the quieter tone. */
+/* The memo stands on a card, as a message does on the desk above, and over the card a line says what the card
+   shows. The card is as wide as the memo's longest line, and no wider than the screen. */
+.seal-note {
+  --inset: clamp(1rem, 2.6vw, 1.75rem); /* from the card's edge to its text; the line over it starts there too */
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+  max-width: 100%;
+  text-align: start;
+}
+
+/* The line over the card: that this is an example of a memo, and that this browser sealed it. Each is a mark
+   and its words. The line is as wide as the card and never widens it: what does not fit wraps. Without a road
+   the two stand one under the other; on the road they take turns (below). */
+.seal-status {
+  display: grid;
+  gap: 0.25rem;
+  width: 0;
+  min-width: 100%;
+  padding-inline: var(--inset);
+  color: var(--quiet);
+  font-size: clamp(0.8125rem, 0.775rem + 0.2vw, 0.9375rem);
+  line-height: 1.3;
+}
+
+.seal-status p {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.4em;
+  margin: 0;
+  text-wrap: balance;
+}
+
+.seal-status svg {
+  flex: none;
+  width: 1.1em;
+  height: 1.1em;
+  margin-top: 0.1em; /* level with the first line of the words beside it */
+  fill: currentColor;
+}
+
+/* said only where it is true: where this browser did the sealing (seal.js) */
+.seal:not(.is-live) .seal-real {
+  display: none;
+}
+
+/* The memo and the recovery key, in the type of a thing typed: every character is as wide as every other, so
+   one can take another's place without anything moving. */
 .seal-text,
 .seal-key {
   margin: 0;
@@ -1017,8 +1284,21 @@
   font-variant-ligatures: none;
 }
 
+/* The card: the apps' own sheet, lifted off the page. As the markup has it the memo is sealed, which is the
+   quieter tone. It is set a size under the key, for a card to hold its longest line on a phone in two. */
 .seal-text {
+  padding: clamp(0.625rem, 2svh, 1.125rem) var(--inset);
+  border-radius: clamp(1.125rem, 2.4vw, 1.625rem);
+  background: var(--popover);
+  box-shadow:
+    inset 0 1px 0 light-dark(transparent, rgb(255 255 255 / 0.07)),
+    0 0 0 1px light-dark(rgb(0 0 0 / 0.07), rgb(255 255 255 / 0.08)),
+    0 1px 2px light-dark(rgb(0 0 0 / 0.05), rgb(0 0 0 / 0.4)),
+    0 0.75rem 2rem -0.5rem light-dark(rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.5)),
+    0 2rem 4rem -1.5rem light-dark(rgb(0 0 0 / 0.14), rgb(0 0 0 / 0.6));
   color: var(--quiet);
+  font-size: clamp(0.9375rem, min(4.4vw, 3svh), 1.25rem);
+  line-height: 1.5;
 }
 
 /* a line of the memo is a line here, and the long one breaks wherever the screen ends */
@@ -1035,6 +1315,11 @@
 
 .seal-text .is-plain {
   color: var(--foreground);
+}
+
+/* readable, the address is a link, as it is in the bar's list */
+.seal-text .is-long .is-plain {
+  color: var(--link);
 }
 
 /* a character on the turn wears one of the mark's colours */
@@ -1054,30 +1339,93 @@
   color: light-dark(#2874d7, #99c2ff);
 }
 
-/* The three places the memo is in, side by side, and over the one it is in now the mark of what it links to
-   (--place: 0, 1 or 2, and anything between on the way). */
+/* The three places the memo is in, side by side: a phone, our server, a laptop, each drawn as what it is with
+   its name under it, and a line through the three that the mark of what the memo links to travels along
+   (--place: 0, 1 or 2, and anything between on the way). The drawings leave room inside for that mark, at the
+   height of the line, so on a place it stands inside the drawing. */
 .seal-places {
   --place: 1;
   --sealed: 1; /* how far that mark is from the visitor's own devices: 0 on them, 1 on our server */
+  /* how tall a place is drawn, by the room the screen has; the line runs through the middle of that */
+  --place-size: clamp(4em, 9.5svh, 5em);
   position: relative;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  width: min(100%, 38rem);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: min(100%, 40rem);
   margin-top: clamp(1.25rem, 4svh, 2.5rem);
-  padding-top: 3.375em; /* the mark's room */
   color: var(--quiet);
   font-size: clamp(0.8125rem, 0.75rem + 0.3vw, 1rem);
   line-height: 1.3;
 }
 
-.seal-places > span {
+.seal-place {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.625em;
   padding-inline: 0.25rem;
   text-wrap: balance;
   transition: color 200ms ease-out;
 }
 
-.seal-places .is-here {
+.seal-place.is-here {
   color: var(--foreground);
+}
+
+/* A drawing is an outline of even weight at any size, filled with the page's own colour: it lies over the
+   line and hides it where it stands. */
+.seal-device {
+  position: relative;
+  display: block;
+  width: auto;
+  height: var(--place-size);
+  fill: var(--background);
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.seal-device * {
+  vector-effect: non-scaling-stroke;
+}
+
+/* The line, from the middle of the phone to the middle of the laptop. It is drawn twice, and of each drawing
+   the part that holds is shown: ahead of the mark what is still to go, small arrowheads one after another that
+   point the way; behind it what has been gone, a line in the mark's colours. So the picture says where the
+   memo came from and where it is headed even when nothing moves. */
+.seal-track {
+  position: absolute;
+  inset: 0 calc(100% / 6) auto;
+  height: var(--place-size);
+}
+
+.seal-track::before,
+.seal-track::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  /* scrolling moves the mark in small jumps, which this evens out, for the line as for the mark (below) */
+  transition: clip-path 120ms linear;
+}
+
+.seal-track::before {
+  background: color-mix(in srgb, var(--foreground) 34%, transparent);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 8' fill='none' stroke='black' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.75 1.5 6.25 4 3.75 6.5'/%3E%3C/svg%3E")
+    0 50% / 0.625em 0.5em repeat-x;
+  clip-path: inset(0 0 0 calc(var(--place) * 50%));
+}
+
+.seal-track::after {
+  background: linear-gradient(
+    90deg,
+    #c83228,
+    #fb8841 30%,
+    light-dark(#59824f, #d3dd92) 64%,
+    light-dark(#2874d7, #99c2ff)
+  );
+  mask: linear-gradient(#000, #000) 0 50% / 100% 0.125em no-repeat;
+  clip-path: inset(0 calc((2 - var(--place)) * 50%) 0 0);
 }
 
 .seal-carrier {
@@ -1087,17 +1435,19 @@
   display: grid;
   place-items: center;
   width: calc(100% / 3);
+  height: var(--place-size);
   translate: calc(var(--place) * 100%) 0;
-  /* scrolling moves it in small jumps, which this evens out */
   transition: translate 120ms linear;
 }
 
 /* A video's mark on the visitor's devices, a blob with nothing to tell it by on our server. Its outline is
-   drawn by seal.js for every place between; the colour, the play button and the blob's bits go by --sealed. */
+   drawn by seal.js for every place between; the colour, the play button and the blob's bits go by --sealed.
+   It is just under half as tall as a drawing, which lets it stand inside the narrowest, the phone's. */
 .seal-cargo {
   display: block;
-  width: 3em;
-  height: 3em;
+  width: calc(0.48 * var(--place-size));
+  height: calc(0.48 * var(--place-size));
+  filter: drop-shadow(0 0.1em 0.2em rgb(0 0 0 / 0.18));
 }
 
 /* it keeps its red for most of the way, and loses it as the bits show */
@@ -1113,20 +1463,6 @@
 .seal-cargo-bytes {
   fill: var(--background);
   opacity: calc(2 * var(--sealed) - 1);
-}
-
-/* said only where it is true: where this browser did the sealing (seal.js) */
-.seal-real {
-  width: min(100%, 30rem);
-  margin: clamp(0.75rem, 2.5svh, 1.5rem) 0 0;
-  color: var(--quiet);
-  font-size: clamp(0.8125rem, 0.775rem + 0.2vw, 0.9375rem);
-  line-height: 1.4;
-  text-wrap: balance;
-}
-
-.seal:not(.is-live) .seal-real {
-  display: none;
 }
 
 /* The pictures of the account's three points belong to the road, where each stands under its own caption. In
@@ -1289,9 +1625,12 @@
 }
 
 @media (width >= 45rem) {
-  .seal-text,
   .seal-key {
     font-size: clamp(1.25rem, min(2.6vw, 4.4svh), 2.125rem);
+  }
+
+  .seal-text {
+    font-size: clamp(1.0625rem, min(2vw, 3.6svh), 1.625rem);
   }
 
   /* room for the memo's first two lines side by side, with the space that is between them */
@@ -1582,9 +1921,9 @@
 
 /* what the words find: a row over the bar, as the Android app lists what it finds. It shows once the words
    are all typed (quiet.js). */
-.quiet-hit {
+.quiet-hit,
+.file-hit {
   display: flex;
-  inset: auto 0.6em 7.9em;
   align-items: center;
   gap: 1.1em;
   min-height: 6.6em;
@@ -1592,6 +1931,10 @@
   border-radius: 2.2em;
   background: rgb(22 24 28 / 0.94);
   color: #ffffff;
+}
+
+.quiet-hit {
+  inset: auto 0.6em 7.9em;
   opacity: 0;
   translate: 0 0.8em;
   transition:
@@ -1604,21 +1947,21 @@
   translate: none;
 }
 
-/* an app's icon; a memo's mark, on the tile the bar gives it */
-.quiet-hit :is(img, svg) {
+/* an app's icon; a memo's or a file's mark, on the tile the bar gives it */
+:is(.quiet-hit, .file-hit) :is(img, svg) {
   flex: none;
   width: 4.2em;
   height: 4.2em;
 }
 
-.quiet-hit svg {
+:is(.quiet-hit, .file-hit) svg {
   padding: 0.9em;
   border-radius: 1em;
   background: rgb(255 255 255 / 0.12);
   fill: rgb(255 255 255 / 0.75);
 }
 
-.quiet-hit b {
+:is(.quiet-hit, .file-hit) b {
   flex: 1;
   min-width: 0;
   font-size: 1.7em;
@@ -1626,7 +1969,7 @@
   line-height: 1.25;
 }
 
-.quiet-hit small {
+:is(.quiet-hit, .file-hit) small {
   color: rgb(255 255 255 / 0.6);
   font-size: 1.4em;
 }
@@ -1756,7 +2099,7 @@
 
 /* their claims are set as every heading after the opening is, a second sentence in the quieter tone and on a
    line of its own */
-:is(.features, .giants, .faq) h2 {
+:is(.features, .giants, .faq, .install) h2 {
   margin: 0;
   font-size: var(--heading-size);
   font-weight: 600;
@@ -1772,7 +2115,8 @@
 
 /* the note under a claim */
 .features-lead,
-.giants-lead {
+.giants-lead,
+.install-note {
   max-width: 36rem;
   margin: 1rem auto 0;
   color: var(--quiet);
@@ -2183,7 +2527,7 @@
 }
 
 /* Where there is room, the first and the last pane take the whole width: the picture and the headline in the
-   middle, as a chapter's are, and the four facts side by side. */
+   middle, as a chapter's are, and the facts side by side (the last pane's four; the first's five, below). */
 @media (width >= 56rem) {
   .feature-grid {
     grid-template-columns: 1fr 1fr;
@@ -2230,6 +2574,13 @@
   .is-sync .orbiter .os {
     width: 1.75rem;
     height: 1.75rem;
+  }
+}
+
+/* Synchronization has five facts: three to a row, so that none stands alone. */
+@media (width >= 56rem) {
+  .feature.is-sync .facts {
+    grid-template-columns: repeat(3, 1fr);
   }
 }
 
@@ -2477,6 +2828,7 @@
   background: linear-gradient(#000000, #ffffff);
 }
 
+.install,
 .made,
 .foot {
   position: relative;
@@ -2484,6 +2836,256 @@
   color-scheme: light;
   background: #ffffff;
   color: var(--foreground);
+}
+
+/* ── install ────────────────────────────────────────────── */
+
+/* The seat is taken here: a heading, a note, and the bar, whose list is what can be installed. The page is
+   white again, and behind the bar lies the opening's aura (.aura, index.html), smaller and at half its
+   strength until the box is ticked. */
+.install {
+  padding-block: clamp(4rem, 18svh, 10rem) clamp(3rem, 10svh, 6rem);
+  text-align: center;
+}
+
+/* the words stand over the aura: its stage is a layer of its own, which would otherwise lie over them */
+.install :is(h2, .install-note) {
+  position: relative;
+  z-index: 1;
+  padding-inline: var(--edge-start) var(--edge-end);
+}
+
+/* the checkbox itself is not drawn: the first row of the list is its label, and looks the part */
+.install-check {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.install-stage {
+  position: relative;
+  z-index: 0; /* the aura lies behind the bar, and in front of the page */
+  overflow-x: clip; /* on a phone the aura is wider than the screen */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: var(--gap-bar);
+  padding-inline: var(--edge-start) var(--edge-end);
+}
+
+.install .aura {
+  --aura: 0.5;
+  --aura-strength: 0.38; /* this part is light whatever the visitor's theme */
+  width: min(140%, 40rem);
+  transition: opacity 900ms ease-out;
+}
+
+.install-check:checked ~ .install-stage .aura {
+  --aura: 1;
+}
+
+/* Here the bar's list is part of the page: it takes its room, and what it lists can be pressed. */
+.install .launcher {
+  height: auto;
+  cursor: auto;
+}
+
+.install .launcher-frame {
+  position: relative;
+}
+
+/* the frame ends on the pills here, not on a list: its lower corners stay its own */
+.install .launcher .launcher-frame {
+  border-end-start-radius: calc(var(--bar-radius) + var(--frame));
+  border-end-end-radius: calc(var(--bar-radius) + var(--frame));
+}
+
+/* a row's second line, where it breaks as on a phone, breaks into even lines and leaves no word alone */
+.install-rows .result-description {
+  text-wrap: balance;
+}
+
+/* The row that is ticked. Until it is, it is the one row there is, and chosen, as a list's first row is. Its
+   tile is the box: empty, then the apps' primary colour with a check in it. */
+.install-consent {
+  align-items: center;
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+  cursor: pointer;
+  transition: background-color var(--transition-fast);
+}
+
+.install-consent .result-icon {
+  outline: 1.5px solid color-mix(in srgb, var(--foreground) 55%, transparent);
+  outline-offset: -1.5px;
+  background: none;
+  color: var(--primary-foreground);
+  transition:
+    background-color var(--transition-fast),
+    outline-color var(--transition-fast);
+}
+
+.install-consent svg {
+  opacity: 0;
+  scale: 0.5;
+  transition:
+    opacity var(--transition-fast),
+    scale 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.install-check:checked ~ .install-stage .install-consent {
+  background: none;
+}
+
+.install-check:checked ~ .install-stage .install-consent .result-icon {
+  outline-color: transparent;
+  background: var(--primary);
+}
+
+.install-check:checked ~ .install-stage .install-consent svg {
+  opacity: 1;
+  scale: 1;
+}
+
+.install-check:focus-visible ~ .install-stage .install-consent {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* The list opens on the tick, and its rows come in one after another (--i, in the markup). Closed, the rows
+   take no room and no key reaches them. */
+.install-rows {
+  display: grid;
+  grid-template-rows: 0fr;
+  margin-top: -0.125em; /* the list's gap, which the rows bring with them (below) */
+  visibility: hidden;
+  transition:
+    grid-template-rows 450ms cubic-bezier(0.2, 0, 0, 1),
+    visibility 0s 450ms;
+}
+
+.install-check:checked ~ .install-stage .install-rows {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.install-rows > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125em; /* the list's own */
+  min-height: 0;
+  padding-top: 0.125em;
+  overflow: hidden;
+}
+
+/* A row is a link. One row is chosen at a time, as in the apps: the visitor's own system's (--own, below),
+   until the pointer or a key is on another. Only the chosen row says what it will do. The rows keep the
+   markup's order whoever is looking, so that a key goes through them as the eye does. */
+.install-rows .result {
+  --chosen: var(--own, 0);
+  align-items: center;
+  background: color-mix(in srgb, var(--accent) calc(var(--chosen) * 15%), transparent);
+  color: inherit;
+  text-decoration: none;
+  opacity: 0;
+  translate: 0 0.5em;
+  transition:
+    opacity 300ms ease-out,
+    translate 300ms cubic-bezier(0.2, 0, 0, 1),
+    background-color var(--transition-fast);
+}
+
+.install-check:checked ~ .install-stage .install-rows .result {
+  --turn: calc(120ms + var(--i) * 45ms);
+  opacity: 1;
+  translate: none;
+  transition-delay: var(--turn), var(--turn), 0s;
+}
+
+.install-rows a.result:is(:hover, :focus-visible) {
+  --chosen: 1;
+}
+
+.install-rows:has(a:is(:hover, :focus-visible)) a.result:not(:hover, :focus-visible),
+.install-rows:has(a:focus-visible) a.result:not(:focus-visible) {
+  --chosen: 0;
+}
+
+/* the rows are cut at the list's edge while it opens, so a row's ring is drawn inside it */
+.install-rows a.result:focus-visible {
+  outline-offset: -2px;
+}
+
+.install-rows a.result .result-hint {
+  display: flex;
+  opacity: var(--chosen);
+  transition: opacity var(--transition-fast);
+}
+
+/* a phone's row has no room for it beside the words */
+@media (width < 30rem) {
+  .install-rows a.result .result-hint {
+    display: none;
+  }
+}
+
+/* the row of the visitor's own system is the one chosen at the start (the script in the head names the system) */
+:root[data-os='mac'] .install-rows [data-os='mac'],
+:root[data-os='windows'] .install-rows [data-os='windows'],
+:root[data-os='linux'] .install-rows [data-os='linux'],
+:root[data-os='android'] .install-rows [data-os='android'] {
+  --own: 1;
+}
+
+/* Where unimo is not yet to be had: the bar's pills, dimmed. The line under the bar says so, and under a
+   pointer a pill says it too, in place of its name. */
+.install-stores > span {
+  flex: 1 1 auto; /* a long name takes its room from a short one, so that none is cut on a phone */
+  padding-inline: calc(0.5 * var(--bar-scale));
+  opacity: 0.5;
+  transition: opacity var(--transition-fast);
+}
+
+.install-stores > span > span,
+.install-stores > span::after {
+  transition: opacity var(--transition-fast);
+}
+
+.install-stores > span::after {
+  content: attr(data-soon);
+  content: attr(data-soon) / ''; /* drawn, and not read out: the line under the bar is */
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+}
+
+.install-soon {
+  margin: 0.75rem 0 0;
+  color: var(--quiet);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+@media (hover: hover) {
+  .install-stores > span:hover {
+    opacity: 0.85;
+  }
+
+  .install-stores > span:hover > span {
+    opacity: 0;
+  }
+
+  .install-stores > span:hover::after {
+    opacity: 1;
+  }
+}
+
+@media (width >= 45rem) {
+  .install .aura {
+    width: min(100%, 60rem);
+  }
 }
 
 :root.is-day .top {
@@ -2504,6 +3106,7 @@
    in the middle. It goes out towards its sides and its foot. The room it will take is kept from the start
    (--rows), so that nothing moves when it arrives. */
 .made {
+  z-index: 13; /* under the part before it, whose light runs out over this one's empty head */
   container-type: inline-size;
   overflow: clip;
   display: grid;
@@ -2755,10 +3358,40 @@
     --held-at: max(calc(var(--header) + 0.75rem), min(calc(50svh - 14rem), calc(100svh - 39rem)));
   }
 
-  /* a short screen holds the stage only without the line under the places, and with less room between its parts */
+  /* Over the memo's card the two lines take turns in one place, each on the card's edge of it. That the
+     browser sealed the memo is said while the memo lies sealed, the scene's second step, and where it is said
+     at all (seal.js). The place is two lines tall, because on a phone those words take two, and its upper
+     line lies in the room over the scene: so the card stands where it would under one line, and does not
+     move when one gives way to the other. Words that take a third line push the card down by that line. */
+  .js .seal-status {
+    align-items: end;
+    gap: 0;
+    min-height: 2.6em;
+    margin-top: -1.3em;
+  }
+
+  .js .seal-status p {
+    grid-area: 1 / 1;
+  }
+
+  .js .seal-label {
+    transition: opacity 250ms ease-out;
+  }
+
+  .js .seal.is-live[data-step='1'] .seal-label {
+    opacity: 0;
+  }
+
+  /* A short screen holds the stage only without the line over the card, with less room between its parts,
+     and with the three places drawn smaller. */
   @media (height < 38rem) {
-    .js .seal-real {
+    .js .seal-status {
       display: none;
+    }
+
+    .js .seal-text {
+      padding-block: 0.5rem;
+      line-height: 1.45;
     }
 
     .js .seal-scene {
@@ -2766,7 +3399,12 @@
     }
 
     .js .seal-places {
+      --place-size: clamp(3.25em, 7.5svh, 4em);
       margin-top: 0.75rem;
+    }
+
+    .js .seal-place {
+      gap: 0.375em;
     }
   }
 
@@ -2847,10 +3485,26 @@
 @media (prefers-reduced-motion: reduce) {
   .picked,
   .desk-scene [data-at],
+  .folder-file,
   .ask > .launcher,
+  .keyed .keyed-half,
+  .keys kbd,
   .seal-scene [data-at],
-  .seal-places > span,
+  .seal-label,
+  .seal-place,
+  .seal-track::before,
+  .seal-track::after,
   .seal-carrier,
+  .install .aura,
+  .install-consent,
+  .install-consent .result-icon,
+  .install-consent svg,
+  .install-rows,
+  .install-rows .result,
+  .install-rows a.result .result-hint,
+  .install-stores > span,
+  .install-stores > span > span,
+  .install-stores > span::after,
   .quiet-scene [data-at],
   .quiet-scene .is-gone,
   .finale-scene [data-at] {

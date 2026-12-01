@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>unimo plan picture</title>
+<!-- The pictures of the three plans in Stripe (Free, Core, Tinkerer), shown beside the plan's name and price at
+     checkout, often as a small thumbnail. Drawn at 1024 × 1024 by tools/picture.swift, once per plan, with the
+     plan's name as the page's class. Every plan has the whole product, so the mark is the same in all three. The
+     light around it is what reaches you from the web and AI through the relay, and it grows with what each plan
+     carries: a little in Free, the page's own measure in Core, the most in Tinkerer. No numbers: Stripe prints the
+     name and price beside the picture, and the limits are still being set. Colours, aura and mark: picture.css and
+     index.html (.mark). -->
+<link rel="stylesheet" href="picture.css">
+<style>
+html,
+body {
+  width: 1024px;
+  height: 1024px;
+}
+
+.free {
+  --light: 0.14;
+  --reach: 760px;
+}
+
+.core {
+  --light: 0.32; /* the page's aura on a dark ground */
+  --reach: 900px;
+}
+
+.tinkerer {
+  --light: 0.52;
+  --reach: 1020px;
+}
+
+.aura {
+  --shape: 1;
+  top: 50%;
+  left: 50%;
+  width: var(--reach);
+  opacity: var(--light);
+}
+
+/* dark in the middle, so the light seems to come from behind the rings, and the point where the aura's colours
+   meet does not show */
+.core-dark {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50%, #0a0a0a 120px, rgb(10 10 10 / 0.85) 170px, transparent 300px);
+}
+
+/* the mark, as the page draws it (index.html, .mark): the wheel as desktop-app/public/o-logo.svg turns and
+   stretches it, cut to the four rings */
+.mark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 500px;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  overflow: hidden;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='black' stroke-width='4'%3E%3Ccircle cx='50' cy='50' r='24'/%3E%3Ccircle cx='50' cy='50' r='32'/%3E%3Ccircle cx='50' cy='50' r='40'/%3E%3Ccircle cx='50' cy='50' r='48'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+.mark::before {
+  content: '';
+  position: absolute;
+  inset: -48%;
+  background: conic-gradient(
+    from 90deg,
+    #330f1f 0deg,
+    #c83228 43.2deg,
+    #fb8841 90deg,
+    #d3dd92 133.2deg,
+    #59824f 181.7deg,
+    #002414 223.2deg,
+    #142847 266.4deg,
+    #2874d7 313.2deg,
+    #99c2ff 349.2deg,
+    #330f1f 360deg
+  );
+  transform: matrix(0, 0.512, -0.8509, 0, 0, 0);
+}
+
+/* white laid over the mark on a dark ground, so its three darkest rings still show */
+.mark::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgb(255 255 255 / 0.24);
+}
+</style>
+
+<div class="aura"></div>
+<div class="core-dark"></div>
+<div class="mark"></div>
+</html>
