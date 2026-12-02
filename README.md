@@ -9,9 +9,7 @@ and a phone, what passes between them, and the question that was passed, put to 
 the web), the sealed memo, which shows who can read all of it ("Only you can access it"), the quiet phone
 ("Minimal design. Maximum focus.") and the finale ("One more thing…": the bar does sums). After the story come
 Features (the long story, short), the credits (everything is open source, and what unimo is built on), the
-questions, and the part where unimo is installed.
-
-Not there yet: `#pricing`.
+questions, what it costs, and the part where unimo is installed.
 
 ## Look at it
 
@@ -88,7 +86,8 @@ Everything else is sent for at the same moment, without being waited for:
 - `assets/unimo.css`, for the desk and the chapters. Until it is in, their scenes are held back (`.desk-scene`,
   `.seal-scene`, `.quiet-scene` and `.finale-scene` in the page's own styles) and their captions read as plain
   text. What unimo is installed from is held back with them (`.install-stage`): that sheet places its aura
-  and keeps the downloads behind the checkbox.
+  and keeps the downloads behind the checkbox. So is the light behind each plan (`.plan .aura`): until that
+  sheet has placed it, the three would lie at the top of the page, behind the opening.
 - The scripts. `unimo.js` and `lang.js` see to the first screen. The scripts of what lies further down (the
   roads, the memo that seals itself, the clocks) are fetched alongside and run once the first screen has been
   painted.
@@ -145,7 +144,7 @@ for plan in free core tinkerer; do /tmp/picture tools/plan.html stripe/plan-$pla
 
 The mark is the same in all three, as every plan has the whole product. The light around it is what reaches you from
 the web and AI, and it grows with what each plan carries. They hold no numbers: Stripe prints the name and the price,
-and the limits are still being set.
+and the amounts are for the page's Pricing part to say.
 
 ## Without scripts
 
@@ -261,7 +260,7 @@ scripts that place a road's start go by the same measure (`screenHeight` in `ass
 
 ## The top bar
 
-Its links are Usage, Features and the questions. "Usage" is the story of what unimo does, from the fold to
+Its links are Usage, Features, the questions and the prices. "Usage" is the story of what unimo does, from the fold to
 Features, and leads to its start: `#usage`, an empty block just before the bar's stage. Where the roads play
 it lands a little way down the bar's road, with the first thing typed and its caption up (`.js #usage` in
 `index.html`, which goes by the numbers of `assets/bar.js`); elsewhere, where the bar stands. The place the bar
@@ -684,8 +683,8 @@ mail from (`gateway/src/users/email.ts`).
 - The six: the cost, the devices, the home screen, who can read a memo, a lost phone, and unimo shutting down.
   Three are the old page's questions in the old page's words, translations included (`faq.q.1`, `faq.q.5` and
   `faq.q.10` in `i18n/`); the answers to the others say what the page already says elsewhere.
-- What they must not say. No prices and no quotas: the plans are in the code (free, and two paid), their
-  prices are not, and the owner does not want amounts on the page. No iPhone promise in the answers: "There is
+- What they must not say. No prices and no quotas: those stand in the Pricing part, in one place (until 2
+  December 2026 the owner wanted no amounts on the page at all). No iPhone promise in the answers: "There is
   no iPhone app yet." (The owner has since put "App Store: coming soon" into the part where unimo is installed.) The memo question is asked as "Who can read my memos?" and answered "Only you", not "Can you read
   them?": the owner wants no line that has people wary of unimo itself.
 
@@ -697,7 +696,7 @@ sets beside `--night`). The top bar goes out with the first half and comes back 
 on the page, and no longer `is-night`). What follows the night stands on white whatever the visitor's theme
 (`color-scheme: light`), as the night stands on black.
 
-Then the part where unimo is installed (below, "Install"), and after it the last part: "Built by
+Then what it costs (below, "Pricing"), the part where unimo is installed ("Install"), and after it the last part: "Built by
 thinking.tools in the ♥ of Europe." in the page's largest words. The maker's name
 is not set but drawn: the lettering of thinking.tools' logo (`thinking/web/src/assets/images/logo1.svg`, the
 site's `logo1-….svg`) without the six strokes that stand left and right of it there, as the owner asked ("keep
@@ -723,11 +722,91 @@ Behind the words, Prague Castle drawn in characters, in soft grey:
   name says Fotolia). It is not in this repository. Whether a drawing made from it may be published is the
   owner's to settle; any other photograph of the same view can be drawn with the same command.
 
+## Pricing
+
+`#pricing`, the first part of the day: "What it costs.", three plans, what every plan has, and the small print.
+The menu and the foot lead here.
+
+- **Nothing is bought on the page.** A plan is chosen in the app (the desktop app's Account window, which has
+  the gateway open Stripe's checkout, and Stripe's portal for changing or stopping), so the plans have no
+  buttons, and the part where unimo is installed comes next.
+- **The numbers** are the owner's decision of 2 December 2026: the monthly prices and the allowances of
+  `unimo/go-to-market.md` (section 0.3), with the space the gateway gives each plan. A plan is paid by the
+  month and no other way: the same day the owner dropped that table's yearly prices, and the gateway's plans
+  by the week.
+
+  | | Free | Core | Tinkerer |
+  |---|---|---|---|
+  | Price | EUR 0 | EUR 4.90 a month | EUR 14.90 a month |
+  | Web searches | 200, then 5 a day | 300 a month | 1,000 a month |
+  | AI answers | 50 in total | 500 a month | 2,000 a month |
+  | Expert answers | none | none | 150 a month |
+  | Space | 1 GB | 20 GB | 100 GB |
+  | A free seat | needed | not needed | not needed |
+
+- **What has to be so before this is published.** On 2 December 2026 only the Free column was what a visitor
+  would get. Each of these has to be so first:
+  - **Stripe** sells Core and Tinkerer by the month at the prices above, VAT included, under those names. It
+    had test prices only: the gateway's public list (`https://api.unimo.app/api/billing/plans`) named one
+    plan, "test_lite", at EUR 2.00 a month. Its portal lets a customer switch between the two plans, and
+    ends a cancelled plan at the end of the paid period: the gateway opens the portal as Stripe is set up,
+    and follows what Stripe reports.
+  - **The gateway** that is deployed holds accounts to the table (`gateway/src/quota/gate.ts`, `LIMITS`). The
+    limits were changed to it that day and not yet released; before, Core had 1,500 searches a month and
+    Tinkerer 5,000, and plans were also sold by the week.
+  - **An expert answer can be asked for.** The gateway gives the expert model only to a request that asks
+    for it (`gateway/src/llm/handler.ts`), and neither app asks: Tinkerer's 150 could not be used.
+  - **The apps downloaded here do what this part says.** The desktop release linked then (v0.0.21) had no
+    plan in its Account window and no offer of the browser. The Android app has no screen to choose a plan
+    on, and says nothing when a search is refused for a spent allowance or a missing seat.
+  - **The free plan has one name.** The app shows it as "Lite" (`gateway/src/payments/service.ts`).
+  - **The number of free seats** stands on the page with its sum (`unimo/go-to-market.md`, 2.7). The page
+    says only that they are limited.
+- **Where the sentences come from.** "In every plan" makes claims the page already makes (the Features part,
+  the desk, the FAQ), shortened, and one of its own: that devices are not limited, which is so because the
+  gateway caps none. "Encrypted" and "Only your devices can read it" are said of what is synced, as in
+  Features: searches and questions pass through unimo's server in the clear. Under a paid plan's price: it
+  renews until it is stopped, because it is a Stripe subscription (`gateway/src/payments/service.ts`, the
+  checkout's `mode: 'subscription'`). Of the small print:
+  - a plan that is stopped runs to the end of the paid period (Stripe's portal; the gateway keeps
+    `cancelAtPeriodEnd`);
+  - a plan that has ended leaves a Free account whose use so far counts, because the gateway counts every
+    request into a total that never ends and Free's limits are on that total (`gate.ts`, `quota/index.ts`);
+    the account is in the line for a free seat again, by the day it signed up (`users/seats.ts`);
+  - nothing carries over in a paid plan because the gateway counts each billing period anew (`gate.ts`);
+  - one question can use several AI answers because the gateway counts each request to the model
+    (`llm/handler.ts`), and the agent makes one to plan and one for each thing it reads
+    (`tainted-love/src/core/planner.ts`, `reader.ts`);
+  - the same search in the browser is what the desktop app offers when the web searches are spent
+    (`desktop-app/src/plan.ts`, `spentRows`);
+  - space counts every stored version of everything synced, and a version that has been replaced is kept
+    for 30 days (`quota/index.ts`, `storage/consts.ts`); an upload that does not fit is refused and nothing
+    is deleted (`gate.ts`, `storageRoom`), and the desktop app says that such changes stay on the device;
+  - an account without a seat gets no web search, no AI and no second device, and a paying account never
+    waits (`gate.ts`, `WAITING`; the gateway's `SEAT_REQUIRED`).
+- **The words.** The app's own names are kept: Web searches, AI answers, Expert answers, Space (`plan.ts`).
+  The plans' names stay as they are in every language, and so does "Account", which is what the app's screen
+  is called. A price is text in the language files, written as that language writes money and numbers
+  (`4,90 €`, `1.000`, `1 Go`). A language whose word for a seat is also its word for room calls the space
+  something else (Czech "úložiště", Polish "przestrzeń"). A free seat is one that costs nothing, not one that
+  is empty, and each language says so (Czech "bezplatné místo", German "Gratis-Platz", Polish "darmowe
+  miejsce"): "volné místo" and "wolne miejsce" are also what a full disk lacks.
+- **The look.** Each plan is a sheet of the bar's glass with the same mark on it, for every plan has the
+  whole product. Behind a plan lies the opening's aura, as wide and as bright as what the plan brings in from
+  the web and AI (`--reach`, `--light`): the idea of the plans' pictures in Stripe (`tools/plan.html`). A
+  plan's parts lie in rows the three plans share (`subgrid`), so a line of one stands level with the same
+  line of the next, and they read across as a table; a browser without subgrid shows three plans whose lines
+  do not line up. On a phone the plans stand one under another. A price is its figure with what it is for
+  under it: beside it, the longer price broke onto a second line in the narrow columns and the shorter one
+  did not. "In every plan" is the Features' own list of facts (`.facts`). A plan's aura waits for the late
+  sheet, which places it (see "What loads when"). No line of a plan is dimmed: the grey that once set "No
+  expert answers" apart was too faint to read.
+
 ## Install
 
-`#install`, the first part of the day: "Install unimo.", a line that says the seats are limited while it is a
-beta, a box to tick, and behind the box two parts, one for a computer and one for a phone. This is the only
-place on the page a download is linked from, and the opening's button leads here.
+`#install`, the second part of the day, after the prices: "Install unimo.", a line that says the seats are
+limited while it is a beta, a box to tick, and behind the box two parts, one for a computer and one for a phone.
+This is the only place on the page a download is linked from, and the opening's button leads here.
 
 - A visitor first ticks that they know it is a beta and use it at their own risk. That is a checkbox
   (`.install-check`, not drawn) whose label is the sheet under the note, and the styles open the two parts on
@@ -917,7 +996,7 @@ www.unimo.app {
 ### On GitHub
 
 `.github/workflows/site.yml` builds the site on every push to `dev` and to `main`: it installs the tools by
-the lockfile, runs `tools/check-install.mjs`, and builds.
+the lockfile, runs `tools/check-i18n.mjs` and `tools/check-install.mjs`, and builds.
 
 - **`dev` is the preview.** What it builds is deployed to GitHub Pages, at
   <https://thinking-tools.github.io/web.unimo/>, and nothing else is served there.

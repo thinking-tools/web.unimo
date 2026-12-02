@@ -2764,7 +2764,7 @@
 
 /* their claims are set as every heading after the opening is, a second sentence in the quieter tone and on a
    line of its own */
-:is(.features, .giants, .faq, .install) h2 {
+:is(.features, .giants, .faq, .pricing, .install) h2 {
   margin: 0;
   font-size: var(--heading-size);
   font-weight: 600;
@@ -2781,6 +2781,7 @@
 /* the note under a claim */
 .features-lead,
 .giants-lead,
+.pricing-note,
 .install-note {
   max-width: 36rem;
   margin: 1rem auto 0;
@@ -3493,6 +3494,7 @@
   background: linear-gradient(#000000, #ffffff);
 }
 
+.pricing,
 .install,
 .made,
 .foot {
@@ -3501,6 +3503,222 @@
   color-scheme: light;
   background: #ffffff;
   color: var(--foreground);
+}
+
+/* ── pricing ────────────────────────────────────────────── */
+
+/* What it costs: the first part of the day. Three plans side by side, or one under another on a phone; then
+   what every plan has; then the small print. The plans and that list are sheets of the bar's glass (.glass,
+   index.html). Behind each plan lies the opening's aura (.aura, index.html), as wide and as bright as what
+   the plan brings in from the web and AI: a little for Free, more for Core, the most for Tinkerer. */
+.pricing {
+  overflow-x: clip; /* an aura is wider than its plan, and on a phone than the screen */
+  padding-top: clamp(4rem, 18 * var(--svh), 10rem);
+  text-align: center;
+}
+
+/* the words stand over the auras: the plans are a layer of their own, which would otherwise lie over them */
+.pricing :is(h2, .pricing-note) {
+  position: relative;
+  z-index: 1;
+  padding-inline: var(--edge-start) var(--edge-end);
+}
+
+/* The plans. A plan's parts take rows the three share (subgrid), so that a line of one plan stands level with
+   the same line of the next and they read across as a table does. */
+.plans {
+  position: relative;
+  z-index: 0; /* the auras lie behind the sheets, and in front of the page */
+  display: grid;
+  gap: 0 1rem;
+  width: min(100%, 64rem);
+  margin: var(--gap-bar) auto 0;
+  padding-inline: var(--edge-start) var(--edge-end);
+}
+
+.plan {
+  position: relative;
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-row: span 9; /* the mark, the name, the price, its terms, and five lines */
+}
+
+.plan + .plan {
+  margin-top: 1rem;
+}
+
+.plan[data-plan='free'] {
+  --light: 0.35;
+  --reach: 75%;
+}
+
+.plan[data-plan='core'] {
+  --light: 0.7;
+  --reach: 135%;
+}
+
+.plan[data-plan='tinkerer'] {
+  --light: 1;
+  --reach: 200%;
+}
+
+/* its light, behind the mark */
+.plan .aura {
+  --aura: var(--light);
+  --aura-strength: 0.38; /* this part is light whatever the visitor's theme */
+  top: 2.625rem;
+  width: var(--reach);
+}
+
+/* It was held back until this sheet could place it (index.html), and stays away where the page shows no aura. */
+@media (forced-colors: none) {
+  .plan .aura {
+    display: block;
+  }
+}
+
+.plan-sheet {
+  grid-row: 1 / -1;
+  display: grid;
+  grid-template-rows: subgrid;
+  padding: 1.5rem 1.25rem 0.5rem;
+  border-radius: 1.5rem;
+  text-align: start;
+}
+
+.plan .mark {
+  width: 2.25rem;
+}
+
+.plan h3,
+.pricing-all h3 {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+}
+
+.plan h3 {
+  margin-top: 1rem;
+}
+
+/* over the names of the facts under it, which are as large as a plan's name */
+.pricing-all h3 {
+  font-size: 1.375rem;
+  letter-spacing: -0.02em;
+}
+
+/* The price: the figure large, and under it what it is for. Under it and not beside it: beside it the longer
+   prices broke onto a second line in the narrow columns and the shorter ones did not. */
+.plan-price {
+  margin: 0.375rem 0 0;
+  color: var(--quiet);
+  font-size: 1rem;
+  line-height: 1.1;
+}
+
+.plan-price b {
+  display: block;
+  color: var(--foreground);
+  font-size: clamp(2.25rem, 1.75rem + 1.6vw, 2.875rem);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.plan-term {
+  margin: 0.375rem 0 0;
+  color: var(--quiet);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+/* what a plan brings: a line for each kind of thing, in one order in all three */
+.plan-gets {
+  grid-row: 5 / span 5; /* by count: where the rows are not shared, the last line is not where it is here */
+  display: grid;
+  grid-template-rows: subgrid;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plan-gets li {
+  padding-block: 0.75rem;
+  border-top: 1px solid color-mix(in srgb, var(--foreground) 10%, transparent);
+  color: var(--quiet);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.plan-gets b {
+  color: var(--foreground);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* What every plan has: the Features' own list of facts (.facts), in as many columns as there is room for. */
+.pricing-all {
+  /* as wide as the three plans and where they stand: its edges are theirs */
+  margin: 1rem max(var(--edge-end), (100% - 64rem) / 2 + var(--edge-end)) 0
+    max(var(--edge-start), (100% - 64rem) / 2 + var(--edge-start));
+  padding: 1.5rem 1.25rem;
+  border-radius: 1.5rem;
+  text-align: start;
+}
+
+.pricing-all .facts {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1.25rem 2rem;
+  margin-top: 1.25rem;
+}
+
+/* the small print, in two columns where there is room */
+.pricing-fine {
+  columns: 2 22rem;
+  column-gap: 2.5rem;
+  width: min(100%, 64rem);
+  margin: 2rem auto 0;
+  padding: 0 calc(var(--edge-end) + 1.25rem) 0 calc(var(--edge-start) + 1.25rem);
+  color: var(--quiet);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  text-align: start;
+  list-style: none;
+}
+
+.pricing-fine li {
+  break-inside: avoid;
+  margin-bottom: 0.625rem;
+  text-wrap: pretty;
+}
+
+@media (width >= 48rem) {
+  .plans {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .plan + .plan {
+    margin-top: 0;
+  }
+
+  .plan-sheet {
+    padding: 1.75rem 1.5rem 0.75rem;
+  }
+
+  .plan .aura {
+    top: 2.875rem;
+  }
+
+  .pricing-all {
+    padding: 1.75rem 1.5rem;
+  }
+
+  .pricing-fine {
+    padding-inline: calc(var(--edge-start) + 1.5rem) calc(var(--edge-end) + 1.5rem);
+  }
 }
 
 /* ── install ────────────────────────────────────────────── */
