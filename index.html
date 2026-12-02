@@ -55,21 +55,24 @@
   --transition-fast: 150ms cubic-bezier(0.2, 0, 0, 1);
 
   /* the page's own */
+  /* A hundredth of the screen's height: what every length that goes by the screen's height is counted in. The
+     script in the head sets it, and on a phone holds it still while the browser's own bars come and go. */
+  --svh: 1svh;
   --quiet: color-mix(in srgb, var(--foreground) 65%, transparent); /* the apps' tone for secondary text */
   --page: 75rem;
   --gutter: 1rem;
   --header: 3.5rem;
-  --space: clamp(1.5rem, 5svh, 4rem); /* the least room above and below a block */
+  --space: clamp(1.5rem, 5 * var(--svh), 4rem); /* the least room above and below a block */
   /* the opening's measures, shared by the parts they size and by the sum that places them (.hero) */
-  --title-size: clamp(1.625rem, min(0.375rem + 7vw, 11.5svh), 5rem);
+  --title-size: clamp(1.625rem, min(0.375rem + 7vw, 11.5 * var(--svh)), 5rem);
   /* a heading after the opening's is this size, from the bar's captions to the last line of the page; only the
      three chapters set theirs larger (.chapter in unimo.css) */
   --heading-size: clamp(1.375rem, 1rem + 1.7vw, 2.25rem);
-  --gap-download: clamp(1.75rem, 4.5svh, 2.75rem);
-  --gap-bar: clamp(2.25rem, 7svh, 4.5rem);
+  --gap-download: clamp(1.75rem, 4.5 * var(--svh), 2.75rem);
+  --gap-bar: clamp(2.25rem, 7 * var(--svh), 4.5rem);
   /* where the bar is held on its road: its stage is some 16rem tall, and this stands it just above the middle
      of the screen, and never under the top bar */
-  --bar-hold: max(calc(var(--header) + 0.75rem), calc(50svh - 9.5rem));
+  --bar-hold: max(calc(var(--header) + 0.75rem), calc(50 * var(--svh) - 9.5rem));
   /* the lines under the button: its first words on a line of their own, and the platforms on two, or on one on
      a wide screen */
   --platform-lines: 3;
@@ -497,7 +500,7 @@ html:not(.js) .lang {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: max(var(--space), calc((100svh - 2 * var(--header) - var(--group)) / 2 - 3svh)) var(--edge-end) 0
+  padding: max(var(--space), calc((100 * var(--svh) - 2 * var(--header) - var(--group)) / 2 - 3 * var(--svh))) var(--edge-end) 0
     var(--edge-start);
   text-align: center;
 }
@@ -1042,9 +1045,12 @@ h1 span {
 
 /* The roads. Where scripts run, motion is welcome and the screen is tall enough, a stage holds still while the
    page scrolls on under it, and the distance plays what the stage shows (road.js). The scripts go by these very
-   rules: where a stage is not sticky, nothing plays. The desk's road is with the desk, in /assets/unimo.css. */
-@media (height >= 30rem) and (prefers-reduced-motion: no-preference) {
-  .js .stage {
+   rules: where a stage is not sticky, nothing plays. The desk's road is with the desk, in /assets/unimo.css.
+   Tall enough is a class the script in the head gives the page (is-tall), not a query of the styles': a query
+   follows the window, and the script knows when not to. The class is named inside :where(), which adds
+   nothing to a rule's weight: these rules beat exactly the rules they beat while a query held them. */
+@media (prefers-reduced-motion: no-preference) {
+  .js:where(.is-tall) .stage {
     position: sticky;
     top: var(--bar-hold);
     z-index: 1;
@@ -1053,34 +1059,34 @@ h1 span {
   /* "Usage" lands a little way down the bar's road, where the first thing is typed and its caption stands:
      past the stretch in which the bar only arrives, and well before the letters go again (LEAD, TYPED_IN_BY
      and ERASED_FROM in bar.js, of a road of 350svh for four takes). */
-  .js #usage {
-    scroll-margin-top: calc(var(--bar-hold) - var(--gap-bar) - 60svh);
+  .js:where(.is-tall) #usage {
+    scroll-margin-top: calc(var(--bar-hold) - var(--gap-bar) - 60 * var(--svh));
   }
 
   /* Nothing but distance to scroll through: some four fifths of a screen for each of the four things the bar
      shows, and a little before the first, for the bar to arrive in. */
-  .js .journey::after {
+  .js:where(.is-tall) .journey::after {
     content: '';
     display: block;
-    height: 350svh;
+    height: calc(350 * var(--svh));
   }
 
   /* The captions take turns in one place, under the room a list of one row needs. The tallest such row is the
      memo: two lines of it on a wide bar, four on a narrow phone's (--row-room, in the bar's em). A longer list
      hangs over that place, and bar.js keeps the caption back until the list has narrowed. */
-  .js .does {
+  .js:where(.is-tall) .does {
     --row-room: 4.75;
     gap: 0;
     margin-top: calc(var(--row-room) * var(--bar-scale) + 1.5rem);
   }
 
   @media (width < 30rem) {
-    .js .does {
+    .js:where(.is-tall) .does {
       --row-room: 7.25;
     }
   }
 
-  .js .does-step {
+  .js:where(.is-tall) .does-step {
     grid-area: 1 / 1;
     opacity: 0;
     translate: 0 0.5rem;
@@ -1089,20 +1095,20 @@ h1 span {
       translate 320ms cubic-bezier(0.2, 0, 0, 1);
   }
 
-  .js .does-step.is-current {
+  .js:where(.is-tall) .does-step.is-current {
     opacity: 1;
     translate: none;
   }
 
   /* a row that has just come to answer eases in, and so does the list it stands in */
-  .js .stage :is(.launcher-list, .result) {
+  .js:where(.is-tall) .stage :is(.launcher-list, .result) {
     transition:
       opacity 200ms ease-out,
       translate 200ms ease-out;
   }
 
   @starting-style {
-    .js .stage :is(.launcher-list, .result) {
+    .js:where(.is-tall) .stage :is(.launcher-list, .result) {
       opacity: 0;
       translate: 0 -0.25em;
     }
@@ -1192,6 +1198,36 @@ h1 span {
   // Which Linux it is, a browser mostly keeps to itself: Firefox on Ubuntu says so, and little else does. Where it
   // is known, the desk's laptop shows that system's own wallpaper.
   if (os === 'linux' && /Ubuntu/.test(ua)) root.dataset.distro = 'ubuntu';
+
+  // The screen's height, as the page goes by it. The styles count lengths in hundredths of it (--svh), hold
+  // their stages only on a screen tall enough (is-tall), and set them tighter on a short one (is-short). The
+  // styles have a unit and a query of their own for this, but on a phone neither is sure to keep still. Some
+  // browsers make room for their own bar by resizing the window, and then the unit moves: DuckDuckGo on
+  // Android does so each time its bar slides in or out, which is each time the scrolling turns round. Where
+  // the unit keeps still, the query is not promised to. A page some thirty screens long, laid out anew at
+  // every turn, comes apart under the finger. So on a touch screen the height is taken once, and again only when the
+  // width changes, which is the screen being turned. With a mouse it follows the window.
+  var isTouch = matchMedia('(hover: none) and (pointer: coarse)').matches;
+  var rem = parseFloat(getComputedStyle(root).fontSize);
+  // the height is read off the browser's own unit for a screen with all its bars showing; an old browser has
+  // no such unit, and is asked for its window's height instead
+  var probe = document.createElement('div');
+  probe.style.cssText = 'position:fixed;height:100svh';
+  var measuredAt; // the width the height was last taken at
+  function measure() {
+    if (isTouch && innerWidth === measuredAt) return;
+    root.appendChild(probe);
+    var height = probe.offsetHeight || innerHeight;
+    root.removeChild(probe);
+    if (!height) return; // a page loaded out of sight has no height yet: it is taken when the page is first shown
+    measuredAt = innerWidth;
+    var isTall = height >= 30 * rem;
+    root.style.setProperty('--svh', height / 100 + 'px');
+    root.classList.toggle('is-tall', isTall);
+    root.classList.toggle('is-short', isTall && height < 38 * rem);
+  }
+  measure();
+  addEventListener('resize', measure);
 
   // The languages there are files for in /assets/lang/ (tools/check-i18n.mjs holds this list to them). A visitor
   // who is going to get one waits a moment for it instead of watching the text swap, and its file is sent for
@@ -2105,11 +2141,9 @@ h1 span {
        this is a beta and used at one's own risk, and on the tick two parts open, one for a computer and one for
        a phone. The tick is a checkbox and the styles open the parts on it, so this works without scripts.
        Every link is a file itself, of the releases the page was last pointed at (tools/release.mjs writes them;
-       data-file names each). Once the box is ticked, install.js asks unimo's release mirror for the newest
-       desktop release and points the links at that. -->
+       data-file names each). Once the box is ticked, install.js asks unimo's release mirror which desktop
+       release is the newest and points the links at that one's files. -->
   <section class="install" id="install" aria-labelledby="install-title">
-    <!-- where the second code leads a phone: this part's top, under a name of its own, which install.js knows -->
-    <div id="obtainium"></div>
     <h2 id="install-title" data-i18n="install.h">Install unimo.</h2>
     <p class="install-note" data-i18n="install.p">Seats are limited while it is in beta.</p>
     <input class="install-check" id="install-beta" type="checkbox" autocomplete="off">
@@ -2129,15 +2163,15 @@ h1 span {
           <section class="get glass" aria-labelledby="get-computer">
             <h3 id="get-computer" data-i18n="install.computer.h">On your computer</h3>
             <a class="download" data-for="mac" data-file="dmg" href="https://code.nolog.cz/thinking.tools/unimo-desktop-app/releases/download/v0.0.21/unimo_0.0.21_universal.dmg"><svg class="os" aria-hidden="true"><use href="#os-mac"/></svg><span data-i18n="install.for.mac">Download for Mac</span></a>
-            <a class="download" data-for="windows" data-file="exe" href="https://signed-release.unimo.app/v0.0.21/unimo_0.0.21_x64-setup.exe"><svg class="os" aria-hidden="true"><use href="#os-windows"/></svg><span data-i18n="install.for.windows">Download for Windows</span></a>
-            <a class="download" data-for="linux" data-file="appimage" href="https://signed-release.unimo.app/v0.0.21/unimo_0.0.21_amd64.AppImage"><svg class="os" aria-hidden="true"><use href="#os-linux"/></svg><span data-i18n="install.for.linux">Download for Linux</span></a>
+            <a class="download" data-for="windows" data-file="exe" href="https://code.nolog.cz/thinking.tools/unimo-desktop-app/releases/download/v0.0.21/unimo_0.0.21_x64-setup.exe"><svg class="os" aria-hidden="true"><use href="#os-windows"/></svg><span data-i18n="install.for.windows">Download for Windows</span></a>
+            <a class="download" data-for="linux" data-file="appimage" href="https://code.nolog.cz/thinking.tools/unimo-desktop-app/releases/download/v0.0.21/unimo_0.0.21_amd64.AppImage"><svg class="os" aria-hidden="true"><use href="#os-linux"/></svg><span data-i18n="install.for.linux">Download for Linux</span></a>
             <p class="get-fine"><span data-for="mac" data-i18n="install.mac">Disk image, for Apple and Intel chips</span><span data-for="windows" data-i18n="install.windows">Installer</span><span data-for="linux" data-i18n="install.appimage">AppImage, for any distribution</span></p>
             <div class="get-others">
               <button class="get-more" type="button" popovertarget="get-list"><span data-i18n="install.others">Other downloads</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
               <ul class="get-list" id="get-list" popover>
                 <li data-for="mac"><a data-file="dmg" href="https://code.nolog.cz/thinking.tools/unimo-desktop-app/releases/download/v0.0.21/unimo_0.0.21_universal.dmg"><svg class="os" aria-hidden="true"><use href="#os-mac"/></svg><span><b>Mac</b><small data-i18n="install.mac">Disk image, for Apple and Intel chips</small></span><code>.dmg</code></a></li>
-                <li data-for="windows"><a data-file="exe" href="https://signed-release.unimo.app/v0.0.21/unimo_0.0.21_x64-setup.exe"><svg class="os" aria-hidden="true"><use href="#os-windows"/></svg><span><b>Windows</b><small data-i18n="install.windows">Installer</small></span><code>.exe</code></a></li>
-                <li data-for="linux"><a data-file="appimage" href="https://signed-release.unimo.app/v0.0.21/unimo_0.0.21_amd64.AppImage"><svg class="os" aria-hidden="true"><use href="#os-linux"/></svg><span><b>Linux</b><small data-i18n="install.appimage">AppImage, for any distribution</small></span><code>.AppImage</code></a></li>
+                <li data-for="windows"><a data-file="exe" href="https://code.nolog.cz/thinking.tools/unimo-desktop-app/releases/download/v0.0.21/unimo_0.0.21_x64-setup.exe"><svg class="os" aria-hidden="true"><use href="#os-windows"/></svg><span><b>Windows</b><small data-i18n="install.windows">Installer</small></span><code>.exe</code></a></li>
+                <li data-for="linux"><a data-file="appimage" href="https://code.nolog.cz/thinking.tools/unimo-desktop-app/releases/download/v0.0.21/unimo_0.0.21_amd64.AppImage"><svg class="os" aria-hidden="true"><use href="#os-linux"/></svg><span><b>Linux</b><small data-i18n="install.appimage">AppImage, for any distribution</small></span><code>.AppImage</code></a></li>
                 <li><a data-file="deb" href="https://code.nolog.cz/thinking.tools/unimo-desktop-app/releases/download/v0.0.21/unimo_0.0.21_amd64.deb"><svg class="os" aria-hidden="true"><use href="#os-linux"/></svg><span><b>Linux</b><small data-i18n="install.deb">For Debian and Ubuntu</small></span><code>.deb</code></a></li>
                 <li><a data-file="rpm" href="https://code.nolog.cz/thinking.tools/unimo-desktop-app/releases/download/v0.0.21/unimo-0.0.21-1.x86_64.rpm"><svg class="os" aria-hidden="true"><use href="#os-linux"/></svg><span><b>Linux</b><small data-i18n="install.rpm">For Fedora and openSUSE</small></span><code>.rpm</code></a></li>
               </ul>
@@ -2149,7 +2183,8 @@ h1 span {
                a code from its data-qr). On an Android phone the codes are gone and the steps are links. The
                second step hands Obtainium unimo's release page and names the kind of source it is
                (overrideSource: the forge is a Forgejo of our own, which Obtainium does not know by its
-               address); its code leads to this page, which passes a phone on (install.js). -->
+               address). Its code leads to this part of this page, where the phone has the step as a link: a
+               camera cannot be trusted to open an address that begins obtainium://. -->
           <section class="get get-phone glass" aria-labelledby="get-phone">
             <h3 id="get-phone" data-i18n="install.phone.h">On your phone</h3>
             <p class="get-lead" data-i18n="install.phone.p">On Android you install unimo with <b>Obtainium</b>, a free and open-source app. It gets apps straight from the people who make them and keeps them up to date. No store, no account.</p>
@@ -2163,11 +2198,11 @@ h1 span {
                 </div>
               </li>
               <li>
-                <svg class="qr" data-qr="https://unimo.app/#obtainium" viewBox="-4 -4 37 37" fill="currentColor" aria-hidden="true"><marker id="qr-unimo-app-obtainium" markerWidth="1" markerHeight="1" markerUnits="userSpaceOnUse"><rect x="0.04" y="0.04" width="0.92" height="0.92" rx="0.25"/></marker><path fill-rule="evenodd" d="M2.2 0h2.6a2.2 2.2 0 0 1 2.2 2.2v2.6a2.2 2.2 0 0 1 -2.2 2.2h-2.6a2.2 2.2 0 0 1 -2.2 -2.2v-2.6a2.2 2.2 0 0 1 2.2 -2.2zM2.3 1h2.4a1.3 1.3 0 0 1 1.3 1.3v2.4a1.3 1.3 0 0 1 -1.3 1.3h-2.4a1.3 1.3 0 0 1 -1.3 -1.3v-2.4a1.3 1.3 0 0 1 1.3 -1.3zM2.9 2h1.2a0.9 0.9 0 0 1 0.9 0.9v1.2a0.9 0.9 0 0 1 -0.9 0.9h-1.2a0.9 0.9 0 0 1 -0.9 -0.9v-1.2a0.9 0.9 0 0 1 0.9 -0.9zM24.2 0h2.6a2.2 2.2 0 0 1 2.2 2.2v2.6a2.2 2.2 0 0 1 -2.2 2.2h-2.6a2.2 2.2 0 0 1 -2.2 -2.2v-2.6a2.2 2.2 0 0 1 2.2 -2.2zM24.3 1h2.4a1.3 1.3 0 0 1 1.3 1.3v2.4a1.3 1.3 0 0 1 -1.3 1.3h-2.4a1.3 1.3 0 0 1 -1.3 -1.3v-2.4a1.3 1.3 0 0 1 1.3 -1.3zM24.9 2h1.2a0.9 0.9 0 0 1 0.9 0.9v1.2a0.9 0.9 0 0 1 -0.9 0.9h-1.2a0.9 0.9 0 0 1 -0.9 -0.9v-1.2a0.9 0.9 0 0 1 0.9 -0.9zM2.2 22h2.6a2.2 2.2 0 0 1 2.2 2.2v2.6a2.2 2.2 0 0 1 -2.2 2.2h-2.6a2.2 2.2 0 0 1 -2.2 -2.2v-2.6a2.2 2.2 0 0 1 2.2 -2.2zM2.3 23h2.4a1.3 1.3 0 0 1 1.3 1.3v2.4a1.3 1.3 0 0 1 -1.3 1.3h-2.4a1.3 1.3 0 0 1 -1.3 -1.3v-2.4a1.3 1.3 0 0 1 1.3 -1.3zM2.9 24h1.2a0.9 0.9 0 0 1 0.9 0.9v1.2a0.9 0.9 0 0 1 -0.9 0.9h-1.2a0.9 0.9 0 0 1 -0.9 -0.9v-1.2a0.9 0.9 0 0 1 0.9 -0.9z"/><path fill="none" marker-start="url(#qr-unimo-app-obtainium)" marker-mid="url(#qr-unimo-app-obtainium)" marker-end="url(#qr-unimo-app-obtainium)" d="M9 0 12 0 15 0 16 0 17 0 18 0 8 1 9 1 10 1 13 1 14 1 16 1 18 1 8 2 9 2 11 2 12 2 13 2 15 2 20 2 8 3 9 3 10 3 16 3 17 3 9 4 11 4 12 4 15 4 16 4 17 4 18 4 19 4 20 4 9 5 10 5 11 5 12 5 15 5 18 5 8 6 10 6 12 6 14 6 16 6 18 6 20 6 8 7 11 7 12 7 14 7 15 7 16 7 19 7 0 8 6 8 8 8 10 8 16 8 17 8 21 8 22 8 25 8 26 8 27 8 0 9 4 9 5 9 7 9 8 9 9 9 13 9 16 9 17 9 18 9 19 9 23 9 24 9 26 9 27 9 0 10 3 10 5 10 6 10 7 10 8 10 9 10 10 10 13 10 14 10 15 10 16 10 17 10 20 10 22 10 23 10 24 10 0 11 3 11 7 11 9 11 13 11 18 11 19 11 20 11 21 11 22 11 23 11 25 11 2 12 3 12 4 12 6 12 9 12 10 12 12 12 13 12 15 12 16 12 20 12 21 12 22 12 23 12 28 12 0 13 4 13 5 13 7 13 9 13 10 13 16 13 17 13 18 13 19 13 20 13 22 13 23 13 24 13 27 13 28 13 1 14 2 14 3 14 4 14 6 14 7 14 10 14 11 14 18 14 20 14 22 14 23 14 24 14 25 14 26 14 0 15 1 15 2 15 4 15 5 15 7 15 8 15 9 15 11 15 15 15 19 15 20 15 26 15 28 15 1 16 6 16 7 16 9 16 10 16 11 16 16 16 17 16 25 16 26 16 0 17 3 17 4 17 5 17 9 17 11 17 12 17 13 17 14 17 19 17 22 17 23 17 24 17 26 17 27 17 28 17 0 18 1 18 2 18 6 18 10 18 12 18 15 18 17 18 19 18 21 18 22 18 23 18 25 18 28 18 0 19 3 19 4 19 11 19 13 19 19 19 20 19 21 19 23 19 0 20 3 20 4 20 6 20 8 20 9 20 10 20 11 20 12 20 14 20 15 20 17 20 19 20 20 20 21 20 22 20 23 20 24 20 26 20 27 20 28 20 8 21 9 21 10 21 12 21 14 21 17 21 18 21 20 21 24 21 25 21 11 22 19 22 20 22 22 22 24 22 25 22 26 22 9 23 10 23 11 23 14 23 15 23 16 23 20 23 24 23 9 24 11 24 13 24 14 24 17 24 18 24 19 24 20 24 21 24 22 24 23 24 24 24 25 24 10 25 11 25 14 25 17 25 18 25 21 25 25 25 26 25 27 25 9 26 10 26 12 26 15 26 16 26 17 26 22 26 23 26 24 26 25 26 26 26 27 26 9 27 12 27 16 27 17 27 18 27 19 27 22 27 23 27 24 27 25 27 26 27 28 27 8 28 9 28 10 28 12 28 14 28 15 28 19 28 21 28 23 28 24 28 25 28 26 28"/></svg>
+                <svg class="qr" data-qr="https://unimo.app/#install" viewBox="-4 -4 33 33" fill="currentColor" aria-hidden="true"><marker id="qr-unimo-app-install" markerWidth="1" markerHeight="1" markerUnits="userSpaceOnUse"><rect x="0.04" y="0.04" width="0.92" height="0.92" rx="0.25"/></marker><path fill-rule="evenodd" d="M2.2 0h2.6a2.2 2.2 0 0 1 2.2 2.2v2.6a2.2 2.2 0 0 1 -2.2 2.2h-2.6a2.2 2.2 0 0 1 -2.2 -2.2v-2.6a2.2 2.2 0 0 1 2.2 -2.2zM2.3 1h2.4a1.3 1.3 0 0 1 1.3 1.3v2.4a1.3 1.3 0 0 1 -1.3 1.3h-2.4a1.3 1.3 0 0 1 -1.3 -1.3v-2.4a1.3 1.3 0 0 1 1.3 -1.3zM2.9 2h1.2a0.9 0.9 0 0 1 0.9 0.9v1.2a0.9 0.9 0 0 1 -0.9 0.9h-1.2a0.9 0.9 0 0 1 -0.9 -0.9v-1.2a0.9 0.9 0 0 1 0.9 -0.9zM20.2 0h2.6a2.2 2.2 0 0 1 2.2 2.2v2.6a2.2 2.2 0 0 1 -2.2 2.2h-2.6a2.2 2.2 0 0 1 -2.2 -2.2v-2.6a2.2 2.2 0 0 1 2.2 -2.2zM20.3 1h2.4a1.3 1.3 0 0 1 1.3 1.3v2.4a1.3 1.3 0 0 1 -1.3 1.3h-2.4a1.3 1.3 0 0 1 -1.3 -1.3v-2.4a1.3 1.3 0 0 1 1.3 -1.3zM20.9 2h1.2a0.9 0.9 0 0 1 0.9 0.9v1.2a0.9 0.9 0 0 1 -0.9 0.9h-1.2a0.9 0.9 0 0 1 -0.9 -0.9v-1.2a0.9 0.9 0 0 1 0.9 -0.9zM2.2 18h2.6a2.2 2.2 0 0 1 2.2 2.2v2.6a2.2 2.2 0 0 1 -2.2 2.2h-2.6a2.2 2.2 0 0 1 -2.2 -2.2v-2.6a2.2 2.2 0 0 1 2.2 -2.2zM2.3 19h2.4a1.3 1.3 0 0 1 1.3 1.3v2.4a1.3 1.3 0 0 1 -1.3 1.3h-2.4a1.3 1.3 0 0 1 -1.3 -1.3v-2.4a1.3 1.3 0 0 1 1.3 -1.3zM2.9 20h1.2a0.9 0.9 0 0 1 0.9 0.9v1.2a0.9 0.9 0 0 1 -0.9 0.9h-1.2a0.9 0.9 0 0 1 -0.9 -0.9v-1.2a0.9 0.9 0 0 1 0.9 -0.9z"/><path fill="none" marker-start="url(#qr-unimo-app-install)" marker-mid="url(#qr-unimo-app-install)" marker-end="url(#qr-unimo-app-install)" d="M8 0 9 0 12 0 14 0 16 0 11 1 12 1 13 1 14 1 8 2 9 2 13 2 15 2 16 2 11 3 13 3 16 3 10 4 11 4 12 4 13 4 14 4 8 5 9 5 12 5 13 5 8 6 10 6 12 6 14 6 16 6 10 7 14 7 0 8 2 8 6 8 7 8 10 8 15 8 19 8 22 8 24 8 0 9 1 9 2 9 3 9 5 9 9 9 11 9 13 9 15 9 16 9 18 9 19 9 21 9 23 9 24 9 3 10 4 10 6 10 7 10 9 10 12 10 13 10 14 10 15 10 20 10 21 10 22 10 24 10 0 11 1 11 3 11 7 11 11 11 14 11 18 11 19 11 21 11 2 12 3 12 5 12 6 12 8 12 10 12 11 12 12 12 15 12 16 12 18 12 24 12 2 13 5 13 8 13 9 13 10 13 13 13 15 13 16 13 18 13 19 13 23 13 24 13 0 14 1 14 6 14 8 14 10 14 11 14 12 14 15 14 16 14 17 14 21 14 22 14 24 14 2 15 7 15 9 15 12 15 15 15 16 15 17 15 19 15 20 15 21 15 0 16 1 16 2 16 4 16 5 16 6 16 7 16 8 16 10 16 12 16 16 16 17 16 18 16 19 16 20 16 23 16 8 17 9 17 10 17 11 17 12 17 14 17 16 17 20 17 24 17 8 18 9 18 10 18 11 18 12 18 14 18 16 18 18 18 20 18 24 18 9 19 10 19 12 19 14 19 16 19 20 19 24 19 9 20 10 20 12 20 15 20 16 20 17 20 18 20 19 20 20 20 23 20 9 21 10 21 11 21 12 21 14 21 15 21 16 21 17 21 20 21 22 21 23 21 8 22 11 22 13 22 17 22 19 22 20 22 21 22 23 22 24 22 10 23 16 23 17 23 18 23 19 23 20 23 8 24 11 24 12 24 16 24 18 24 21 24 24 24"/></svg>
                 <div>
                   <a class="on-android" href="obtainium://app/%7B%22id%22%3A%22app.unimo.android%22%2C%22url%22%3A%22https%3A%2F%2Fcode.nolog.cz%2Fthinking.tools%2Fandroid-unimo-app%22%2C%22author%22%3A%22thinking.tools%22%2C%22name%22%3A%22unimo%22%2C%22additionalSettings%22%3A%22%7B%7D%22%2C%22overrideSource%22%3A%22Codeberg%22%7D" data-i18n="install.add.k">Add unimo to it</a><b class="off-android" data-i18n="install.add.k">Add unimo to it</b>
                   <small data-i18n="install.add.d">Confirm in Obtainium, then install unimo there.</small>
-                  <code class="off-android">unimo.app/#obtainium</code>
+                  <code class="off-android">unimo.app/#install</code>
                 </div>
               </li>
             </ol>

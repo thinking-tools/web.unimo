@@ -50,8 +50,8 @@ took only plain text for a drawing, it drew that source.)
 | `assets/finale.js` | The finale: the fifth road. Fades the screen to black, types its sums into the bar and shows their answers. |
 | `assets/features.js` | Features: lights its panes as they come up the screen. |
 | `assets/clock.js` | Sets the clocks on the drawn devices to the visitor's time. |
-| `assets/install.js` | Install: once the box is ticked, points the downloads at the newest desktop release's files. And passes a phone that scanned the second code on to Obtainium. |
-| `assets/release.js` | What the release mirror's manifest says: a release's version, and the addresses of its files. |
+| `assets/install.js` | Install: once the box is ticked, points the downloads at the newest desktop release's files. |
+| `assets/release.js` | Which release the mirror's manifest names, and where that release's files are. |
 | `assets/castle.js` | Fetches the drawing behind the page's last part when that part comes near. |
 | `assets/castle-*.txt` | Prague Castle drawn in characters: a wide drawing, and one for narrow screens. |
 | `assets/lang.js` | Loads a language and repaints the page. |
@@ -232,6 +232,33 @@ The styles decide where roads exist: with scripts, without a wish for reduced mo
 tall. Anywhere else the stages scroll with the page, and the scripts, which go by whether a stage is sticky, play
 nothing.
 
+### The screen's height
+
+A road's length, where a stage is held and a good many sizes go by the screen's height. On a phone that height
+must not move while the page is scrolled, and the styles' own unit and query for it both can:
+
+- Some browsers make room for their own bar by resizing the window. DuckDuckGo on Android does (its
+  `BrowserContainerLayoutBehavior.kt` sets the page's margin to the bar's visible height), each time the bar
+  slides in or out, which is each time the scrolling turns round. There `svh` follows.
+- Elsewhere `svh` keeps still, but a query on the height is not promised to: it may follow the bar.
+
+Every length here that goes by the height is some thirty screens of page in all, so a bar's worth of change
+moved the page's end by more than two screens, at every turn of the finger. So the page keeps a measure of its
+own, which the script in the head sets before the first paint:
+
+- `--svh`, a hundredth of the screen's height, in pixels. Every length that would be written in `svh` is written
+  with it: `calc(55 * var(--svh))`, and inside `clamp()`, `min()`, `max()` or `calc()` just `55 * var(--svh)`.
+  Do not write `svh`, `vh` or `dvh` into the styles. Without scripts `--svh` is `1svh`.
+- `is-tall` on the page where the screen is at least 30rem tall, and `is-short` where it is also under 38rem,
+  for the tighter setting of the three chapters. The styles name them inside `:where()`
+  (`.js:where(.is-tall) …`), which adds nothing to a rule's weight and keeps the rule scripts-only. Do not write
+  a query on `height` into the styles.
+
+The height is the browser's own for a screen with all its bars showing (read off an element `100svh` tall, or
+the window's height where a browser has no such unit). On a touch screen it is taken when the page loads and
+again only when the width changes, which is the screen being turned. With a mouse it follows the window. The
+scripts that place a road's start go by the same measure (`screenHeight` in `assets/road.js`).
+
 ## The top bar
 
 Its links are Usage, Features and the questions. "Usage" is the story of what unimo does, from the fold to
@@ -346,10 +373,10 @@ above the scene in `index.html` lists its steps.
   no system. The picture does: a visitor on a Mac is shown Finder, and a Mac build has the folder only once
   the release workflow bundles the extension (`desktop-app/src-tauri/src/drive/README.md`), which it did not
   when this was written. Windows and Linux builds have it.
-- Both roads go at 55svh a step, which is the chapters' pace, so the page keeps one tempo from the bar to its
+- Both roads go at 55 hundredths of the screen's height a step (`55 * var(--svh)`), which is the chapters' pace, so the page keeps one tempo from the bar to its
   end. A road's length is its steps times that (`.desk::after` and `.desk-stage::after` in `assets/unimo.css`;
   the first is shorter by the three tenths of a screen it starts before the stage is held). To add a step, add
-  55svh to its road.
+  that much to its road.
 - The caption's place is one grid cell that the captions take turns in. The agent's name (`.topic`) keeps the
   first line of it while the points under it (`.is-under-topic`) change.
 - The caption about copying names its keys (`.keyed`): its two sentences stand side by side as two halves, and
@@ -704,29 +731,31 @@ place on the page a download is linked from, and the opening's button leads here
 
 - A visitor first ticks that they know it is a beta and use it at their own risk. That is a checkbox
   (`.install-check`, not drawn) whose label is the sheet under the note, and the styles open the two parts on
-  the tick (`:checked ~`), so it works without scripts. Closed, the parts take no room and no key reaches
-  them. The tick is not remembered: a new visit asks again.
+  the tick (`:checked ~`), so it works without scripts. Closed, the parts are not seen and no key reaches
+  them. The tick is not remembered: a new visit asks again, and so does a phone that was sent here by a code.
 - Every link is a file itself, never a page of releases. Which files, `tools/release.mjs` writes into the
-  page: the desktop app's from the release mirror's manifest (`https://signed-release.unimo.app/latest.json`,
-  the one the desktop app updates itself from; the project's `signed-release`), the Android app's from the
-  forge. The Windows setup and the AppImage are the mirror's own copies. The disk image, the `.deb` and the
-  `.rpm` are that version's files on the forge, because the mirror keeps only what an installed app updates
-  itself with. A link is marked with the file it leads to (`data-file`). Run the tool before publishing;
-  `node tools/check-install.mjs` then checks that the links agree with each other.
+  page. The desktop app's are those of the release that the mirror's manifest names as the newest
+  (`https://signed-release.unimo.app/latest.json`, the one the desktop app updates itself from; the project's
+  `signed-release`): the mirror names a release only once its signatures have been checked. The files
+  themselves are that version's on the forge, all five of them. The mirror has only what an installed app
+  updates itself with (no disk image, no `.deb`, no `.rpm`) and keeps the last five releases, so a link to it
+  would die with the sixth; the forge keeps them all. The Android app's file is the newest release's on the
+  forge. A link is marked with the file it leads to (`data-file`). Run the tool before publishing;
+  `node tools/check-install.mjs` then holds the links to each other.
 - Once the box is ticked, `assets/install.js` asks the mirror for its manifest and points the desktop links
   at the newest release, so a page published before a release still hands out that release. Nothing is asked
-  for before the tick. `assets/release.js` takes only addresses on the mirror and a version that is one. The
-  mirror has to allow the page to read the manifest: `header /latest.json Access-Control-Allow-Origin "*"` in
-  `signed-release/etc/Caddyfile`. Until that is deployed the question fails, the console says so, and the
-  links stay as the tool wrote them. The Android link is the tool's alone: the mirror keeps no Android
-  releases.
+  for before the tick. Of a manifest only the version is used, and only one that is a version
+  (`assets/release.js`). The mirror has to allow the page to read the manifest: `header /latest.json
+  Access-Control-Allow-Origin "*"` in `signed-release/etc/Caddyfile`. Until that is deployed the question
+  fails, the console says so, and the links stay as the tool wrote them. The Android link is the tool's
+  alone: the mirror keeps no Android releases.
 - **A computer.** The script in the head names the visitor's system (`data-os`). Where it has, that system's
   file is the one button ("Download for Mac"), beside it stands what kind of file that is, and the other
   files wait in a menu under "Other downloads": for a visitor on Linux the `.deb` and the `.rpm`, and for
   everyone the other systems. Where no system is named (a phone, or no scripts) there is no button, and the
   list of all five files stands open in the part. It is one list: a `popover` that the styles lay out in the
   page where no system is named, as the page's own menu is on a wide screen. The menu hangs from its button
-  by CSS anchor positioning; a browser without that shows it in the middle of the screen.
+  by CSS anchor positioning, and follows it; a browser without that shows it in the middle of the screen.
 - **A phone.** unimo for Android is installed with Obtainium, and the part says in a few words what that is:
   a free, open-source app that gets apps from their makers and keeps them up to date. Then two steps. On a
   computer each step is a QR code to scan with the phone, and under each code stands the address it leads
@@ -740,13 +769,14 @@ place on the page a download is linked from, and the opening's button leads here
     (`App.fromJson`, which also wants `additionalSettings`; the Forgejo source is the class `Codeberg`).
     Obtainium shows what it is about to add and asks first. It has not been tried on a phone: try it before
     publishing.
-  - Not every camera opens an address that begins `obtainium://`, so the second code leads to this page
-    instead, as `https://unimo.app/#obtainium`: the page's own address (its `canonical`) and a name of its own
-    for the top of this part. `assets/install.js` receives a phone that arrives so. The box was ticked on the
-    computer that showed the code, so it is ticked for the phone, and on Android the phone is passed on to
-    Obtainium at once. Where Obtainium is not on the phone nothing happens, and the two steps stand open on
-    its screen. Without scripts the phone lands on this part like anyone else. On a system other than Android
-    nothing is passed on: there a browser answers an address it cannot open with an error of its own.
+  - Not every camera opens an address that begins `obtainium://`, so the second code leads to this part of
+    this page instead (`https://unimo.app/#install`, by the page's own address, its `canonical`). There the
+    phone, known as an Android phone by the script in the head, has the step as a link to press. It ticks the
+    box first, like anyone: nothing is done for a visitor who arrives by a code. (The page does not open
+    Obtainium by itself on arrival. Where Obtainium is missing, or in a browser that is a plain web view, an
+    address nothing can open may replace the page with an error.)
+  - Without scripts a phone is not known to be one: it is shown the codes, and has the first step's link and
+    the APK.
   - Under the steps is the APK itself, for a phone without Obtainium.
 - The codes are drawn into the page by `tools/qr.mjs`, each from the address in its `data-qr`: change the
   address, run the tool. The check draws them again and compares, and holds the second code to the page's
@@ -822,8 +852,8 @@ folder's slash, as the languages' does, takes the whole folder. The build fails,
 - if what would be published still names a file in a way the build did not read: two addresses in one
   `srcset`, a name without quotes, one with nothing in front (`url(apps/x.png)`), one with `?…` or `#…` behind,
   one put together from parts while the page runs. Such a name works unbuilt and would lead nowhere built, so
-  it is refused rather than published. So is a name from the site's root (`/assets/x.png`, `/favicon.ico`),
-  which leads nowhere once the site is served from a folder.
+  it is refused rather than published. So is a name from the site's root (`/assets/x.png`, `/favicon.ico`, a
+  link to `/` or `/#install`), which leads nowhere once the site is served from a folder.
 
 To look at what was built: `python3 tools/serve.py 5175 dist`. The build moves and restyles nothing: compared
 in a browser, element by element along the whole page, the built page stood and was styled as the unbuilt one,

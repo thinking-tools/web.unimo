@@ -234,7 +234,7 @@
 }
 
 .ask > .launcher {
-  margin-top: clamp(1.25rem, 3.5svh, 2rem);
+  margin-top: clamp(1.25rem, 3.5 * var(--svh), 2rem);
   transition:
     opacity 250ms ease-out,
     translate 250ms ease-out;
@@ -1057,18 +1057,18 @@
 }
 
 /* "Favourites", "Locations": a heading over its places, with no mark of its own */
-.is-finder .folder-label {
+.is-finder .folder-side .folder-label {
   width: 4.4em;
   height: 0.5em;
   margin-inline-start: 0;
   opacity: 0.6;
 }
 
-.is-finder .folder-label::before {
+.is-finder .folder-side .folder-label::before {
   content: none;
 }
 
-.is-finder .folder-label ~ .folder-label {
+.is-finder .folder-side .folder-label ~ .folder-label {
   margin-top: 0.5em;
 }
 
@@ -1503,6 +1503,11 @@
   --blue: #e95420;
 }
 
+/* its three buttons take the room of one of the bar's others, or the address would not fit */
+:root[data-distro='ubuntu'] .is-files .folder-bar .folder-tools i:first-child {
+  display: none;
+}
+
 /* chosen: the picture and its name on a field of GNOME's blue */
 .is-files .folder-file {
   padding: 0.7em 0.9em 0.6em;
@@ -1537,7 +1542,7 @@
 
   /* the folder stands under the bar's left half, clear of where Windows puts its message */
   .folder {
-    --wide: 46;
+    --wide: 44;
     top: calc(27 * var(--unit));
     left: calc(8 * var(--unit));
     height: 29em;
@@ -1562,7 +1567,7 @@
   display: grid;
   gap: 2rem;
   width: min(100%, 40rem);
-  margin-top: clamp(1.25rem, 4svh, 2.5rem);
+  margin-top: clamp(1.25rem, 4 * var(--svh), 2.5rem);
 }
 
 .captions :is(h2, h3, h4) {
@@ -1692,88 +1697,88 @@
    first the whole stage is held: the devices, their caption and the bar. Then the stage is let go and scrolls on,
    the devices with it, while its lower part, the caption and the bar, is caught again higher up and held for a
    road of its own: the stage's own distance, which follows that part inside the stage. */
-@media (height >= 30rem) and (prefers-reduced-motion: no-preference) {
-  .js .desk-stage {
+@media (prefers-reduced-motion: no-preference) {
+  .js:where(.is-tall) .desk-stage {
     position: sticky;
-    top: max(calc(var(--header) + 0.5rem), calc(50svh - 23rem));
+    top: max(calc(var(--header) + 0.5rem), calc(50 * var(--svh) - 23rem));
     padding-top: 0;
   }
 
   /* held, the scene is no taller than the screen can show together with its caption and the bar */
-  .js .desk-scene {
-    width: min(100%, 60rem, (100svh - var(--header) - 21rem) / var(--ratio));
+  .js:where(.is-tall) .desk-scene {
+    width: min(100%, 60rem, (100 * var(--svh) - var(--header) - 21rem) / var(--ratio));
     min-width: min(100%, 14rem);
   }
 
   /* Both roads go at the chapters' pace, 55svh a step, so that the page keeps one tempo from the bar to the
      end. The first has seven steps, and starts three tenths of a screen before the stage is held (desk.js),
      which leaves this much to be held for. */
-  .js .desk::after {
+  .js:where(.is-tall) .desk::after {
     content: '';
     display: block;
-    height: 355svh;
+    height: calc(355 * var(--svh));
   }
 
   /* the second: nine steps, most with something to read */
-  .js .desk-stage::after {
+  .js:where(.is-tall) .desk-stage::after {
     content: '';
     display: block;
-    height: 495svh;
+    height: calc(495 * var(--svh));
   }
 
   /* The caption and the bar stand where the longest list under the bar, the web's, still ends on the screen, and
      the caption never under the top bar. */
-  .js .ask {
+  .js:where(.is-tall) .ask {
     position: sticky;
-    top: max(calc(var(--header) + 0.75rem), calc(50svh - 13rem));
+    top: max(calc(var(--header) + 0.75rem), calc(50 * var(--svh) - 13rem));
   }
 
   /* The captions take turns in one place. The agent's name has the first line of that place to itself, and the
      points made under it the rest; every other caption takes the whole. */
-  .js .captions {
+  .js:where(.is-tall) .captions {
     gap: 0;
-    margin-top: clamp(1.25rem, 3.5svh, 2rem);
+    margin-top: clamp(1.25rem, 3.5 * var(--svh), 2rem);
   }
 
-  .js .caption,
-  .js .topic {
+  .js:where(.is-tall) .caption,
+  .js:where(.is-tall) .topic {
     grid-area: 1 / 1 / 3 / 2;
     transition:
       opacity 200ms ease-out,
       translate 200ms ease-out;
   }
 
-  .js .topic {
+  .js:where(.is-tall) .topic {
     grid-row: 1;
   }
 
-  .js .caption.is-under-topic {
+  .js:where(.is-tall) .caption.is-under-topic {
     grid-row: 2;
   }
 
-  .js :is(.caption, .topic):not(.on) {
+  .js:where(.is-tall) :is(.caption, .topic):not(.on) {
     opacity: 0;
     translate: 0 0.5rem;
   }
 
   /* the name stays put while the points under it change, so it only fades */
-  .js .topic:not(.on) {
+  .js:where(.is-tall) .topic:not(.on) {
     translate: none;
   }
 
   /* Copy and paste: the half that is being done is the lit one. The keys stand over their half in the room
      between the scene and the captions, and take none of the captions' own: the place the captions share is
      as tall as its tallest, and the bar under it must not move down for a row of keys. */
-  .js .keyed .keyed-half {
+  .js:where(.is-tall) .keyed .keyed-half {
     position: relative;
     color: var(--quiet);
   }
 
-  .js .keyed .keyed-half.on {
+  .js:where(.is-tall) .keyed .keyed-half.on {
     color: var(--foreground);
   }
 
-  .js .keys {
+  .js:where(.is-tall) .keys {
     position: absolute;
     bottom: calc(100% + 0.375rem);
     left: 50%;
@@ -1783,7 +1788,7 @@
   /* on a phone that room is small and the phone's foot stands right over it: the heading gives the keys a little
      of its own, which keeps them clear of the drawing */
   @media (width < 45rem) {
-    .js .keyed {
+    .js:where(.is-tall) .keyed {
       padding-top: 0.5rem;
     }
   }
@@ -1795,7 +1800,7 @@
    points under it one at a time, and under the words a picture. "Only yours" is one, "quiet" the other. Without
    its road a chapter reads as a list: its captions in the order the markup has them, and its picture. */
 .chapter {
-  padding-top: clamp(3rem, 14svh, 8rem); /* a new part of the page, and the room that says so */
+  padding-top: clamp(3rem, 14 * var(--svh), 8rem); /* a new part of the page, and the room that says so */
 }
 
 .chapter-stage {
@@ -1823,7 +1828,7 @@
    A browser is not left to hyphenate on its own: to even out two lines it will split a short word that had no
    need of it ("hi-jack"). On a wide but short screen the size goes by the height, so that the stage still fits. */
 .chapter .captions :is(h2, h3, h4) {
-  font-size: clamp(1.75rem, min(1.15rem + 2.6vw, 6.4svh), 3.25rem);
+  font-size: clamp(1.75rem, min(1.15rem + 2.6vw, 6.4 * var(--svh)), 3.25rem);
   line-height: 1.1;
   letter-spacing: -0.03em;
   overflow-wrap: break-word;
@@ -1939,14 +1944,14 @@
 .seal-text,
 .seal-key {
   margin: 0;
-  font: 500 clamp(1rem, min(5.4vw, 3.2svh), 1.375rem) / 1.45 var(--font-mono);
+  font: 500 clamp(1rem, min(5.4vw, 3.2 * var(--svh)), 1.375rem) / 1.45 var(--font-mono);
   font-variant-ligatures: none;
 }
 
 /* The card: the apps' own sheet, lifted off the page. As the markup has it the memo is sealed, which is the
    quieter tone. It is set a size under the key, for a card to hold its longest line on a phone in two. */
 .seal-text {
-  padding: clamp(0.625rem, 2svh, 1.125rem) var(--inset);
+  padding: clamp(0.625rem, 2 * var(--svh), 1.125rem) var(--inset);
   border-radius: clamp(1.125rem, 2.4vw, 1.625rem);
   background: var(--popover);
   box-shadow:
@@ -1956,7 +1961,7 @@
     0 0.75rem 2rem -0.5rem light-dark(rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.5)),
     0 2rem 4rem -1.5rem light-dark(rgb(0 0 0 / 0.14), rgb(0 0 0 / 0.6));
   color: var(--quiet);
-  font-size: clamp(0.9375rem, min(4.4vw, 3svh), 1.25rem);
+  font-size: clamp(0.9375rem, min(4.4vw, 3 * var(--svh)), 1.25rem);
   line-height: 1.5;
 }
 
@@ -2006,12 +2011,12 @@
   --place: 1;
   --sealed: 1; /* how far that mark is from the visitor's own devices: 0 on them, 1 on our server */
   /* how tall a place is drawn, by the room the screen has; the line runs through the middle of that */
-  --place-size: clamp(4em, 9.5svh, 5em);
+  --place-size: clamp(4em, 9.5 * var(--svh), 5em);
   position: relative;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   width: min(100%, 40rem);
-  margin-top: clamp(1.25rem, 4svh, 2.5rem);
+  margin-top: clamp(1.25rem, 4 * var(--svh), 2.5rem);
   color: var(--quiet);
   font-size: clamp(0.8125rem, 0.75rem + 0.3vw, 1rem);
   line-height: 1.3;
@@ -2140,7 +2145,7 @@
 .seal-touch {
   --beat: 2.2s;
   position: relative;
-  width: clamp(5rem, 19svh, 9rem);
+  width: clamp(5rem, 19 * var(--svh), 9rem);
   aspect-ratio: 1;
 }
 
@@ -2285,11 +2290,11 @@
 
 @media (width >= 45rem) {
   .seal-key {
-    font-size: clamp(1.25rem, min(2.6vw, 4.4svh), 2.125rem);
+    font-size: clamp(1.25rem, min(2.6vw, 4.4 * var(--svh)), 2.125rem);
   }
 
   .seal-text {
-    font-size: clamp(1.0625rem, min(2vw, 3.6svh), 1.625rem);
+    font-size: clamp(1.0625rem, min(2vw, 3.6 * var(--svh)), 1.625rem);
   }
 
   /* room for the memo's first two lines side by side, with the space that is between them */
@@ -2316,7 +2321,7 @@
 }
 
 .quiet-scene {
-  --phone-height: clamp(13rem, 100svh - var(--header) - var(--captions-room), 27rem);
+  --phone-height: clamp(13rem, 100 * var(--svh) - var(--header) - var(--captions-room), 27rem);
   display: grid; /* index.html holds the scene back until this file is in */
   justify-items: center;
   width: 100%;
@@ -2644,7 +2649,7 @@
    night, and comes back over it with the second, dark: it changes while it cannot be seen (finale.js marks the
    page is-night from halfway). */
 .dusk {
-  height: 70svh;
+  height: calc(70 * var(--svh));
 }
 
 .dusk::before {
@@ -2711,12 +2716,12 @@
    again, out of focus, for a glow. */
 .sum-answer {
   --chars: 2;
-  --room: clamp(5rem, 20svh, 12rem);
+  --room: clamp(5rem, 20 * var(--svh), 12rem);
   position: relative;
   isolation: isolate;
   width: fit-content;
   height: var(--room);
-  margin: clamp(0.75rem, 2.5svh, 1.75rem) auto 0;
+  margin: clamp(0.75rem, 2.5 * var(--svh), 1.75rem) auto 0;
   background: linear-gradient(90deg, #c83228, #fb8841 26%, #d3dd92 50%, #99c2ff 76%, #2874d7);
   -webkit-background-clip: text;
   background-clip: text;
@@ -2748,13 +2753,13 @@
 .features,
 .giants,
 .faq {
-  padding: clamp(4rem, 16svh, 9rem) var(--edge-end) clamp(4rem, 16svh, 9rem) var(--edge-start);
+  padding: clamp(4rem, 16 * var(--svh), 9rem) var(--edge-end) clamp(4rem, 16 * var(--svh), 9rem) var(--edge-start);
   text-align: center;
 }
 
 /* the first of them has room above it for the finale to leave the screen before its heading is read */
 .features {
-  padding-top: clamp(8rem, 38svh, 20rem);
+  padding-top: clamp(8rem, 38 * var(--svh), 20rem);
 }
 
 /* their claims are set as every heading after the opening is, a second sentence in the quieter tone and on a
@@ -2791,7 +2796,7 @@
   display: grid;
   gap: clamp(1.25rem, 2vw, 1.5rem);
   width: min(100%, 72rem);
-  margin: clamp(2.5rem, 8svh, 5rem) auto 0;
+  margin: clamp(2.5rem, 8 * var(--svh), 5rem) auto 0;
   text-align: start;
 }
 
@@ -2859,7 +2864,7 @@
 .art {
   position: relative;
   height: clamp(11rem, 30vw, 16rem);
-  margin: calc(-1 * var(--pad)) calc(-1 * var(--pad)) clamp(0.75rem, 2svh, 1.25rem);
+  margin: calc(-1 * var(--pad)) calc(-1 * var(--pad)) clamp(0.75rem, 2 * var(--svh), 1.25rem);
 }
 
 /* Synchronization: unimo's icon in the light it has on the first screen, and the five systems going round it,
@@ -3163,7 +3168,7 @@
 .feature-glass {
   position: relative;
   margin: 0 calc(-1 * var(--pad)) calc(-1 * var(--pad));
-  padding: clamp(1.25rem, 3.5svh, 2rem) var(--pad) var(--pad);
+  padding: clamp(1.25rem, 3.5 * var(--svh), 2rem) var(--pad) var(--pad);
   border-top: 1px solid rgb(255 255 255 / 0.1);
   background: linear-gradient(rgb(22 24 28 / 0.5), rgb(22 24 28 / 0.76) 62%);
   -webkit-backdrop-filter: blur(1.5rem) saturate(1.4);
@@ -3247,7 +3252,7 @@
 /* What unimo does without is said in white, as a heading of its own, with the room of a new thought above it.
    The line under it is a note. */
 .without {
-  margin-top: clamp(5rem, 18svh, 10rem);
+  margin-top: clamp(5rem, 18 * var(--svh), 10rem);
 }
 
 .without h3 {
@@ -3261,7 +3266,7 @@
 
 .without p {
   max-width: 36rem;
-  margin: clamp(0.75rem, 2.5svh, 1.25rem) auto 0;
+  margin: clamp(0.75rem, 2.5 * var(--svh), 1.25rem) auto 0;
   color: var(--quiet);
   font-size: clamp(1rem, 0.9rem + 0.5vw, 1.25rem);
   line-height: 1.45;
@@ -3313,9 +3318,9 @@
    pointer or the keyboard's focus. */
 .credits {
   display: grid;
-  gap: clamp(0.625rem, 1.8svh, 0.9375rem);
+  gap: clamp(0.625rem, 1.8 * var(--svh), 0.9375rem);
   width: min(100%, 36rem);
-  margin: clamp(2.5rem, 8svh, 4.5rem) auto 0;
+  margin: clamp(2.5rem, 8 * var(--svh), 4.5rem) auto 0;
   font-size: clamp(0.9375rem, 0.85rem + 0.5vw, 1.1875rem);
   line-height: 1.35;
 }
@@ -3343,7 +3348,7 @@
 .credits .is-first {
   grid-template-columns: 1fr;
   gap: 0.125rem;
-  margin-bottom: clamp(1.25rem, 4svh, 2.25rem);
+  margin-bottom: clamp(1.25rem, 4 * var(--svh), 2.25rem);
 }
 
 .credits .is-first :is(dt, dd) {
@@ -3383,7 +3388,7 @@
 /* the credits end on the thanks */
 .giants-thanks {
   max-width: 36rem;
-  margin: clamp(2.5rem, 8svh, 4.5rem) auto 0;
+  margin: clamp(2.5rem, 8 * var(--svh), 4.5rem) auto 0;
   font-size: clamp(1.0625rem, 0.95rem + 0.5vw, 1.3125rem);
   font-weight: 600;
   line-height: 1.3;
@@ -3398,9 +3403,9 @@
    pane's fact is, larger; its answer in the quieter tone. */
 .questions {
   display: grid;
-  gap: clamp(2rem, 5.5svh, 3.25rem) clamp(2rem, 6vw, 5rem);
+  gap: clamp(2rem, 5.5 * var(--svh), 3.25rem) clamp(2rem, 6vw, 5rem);
   width: min(100%, 60rem);
-  margin: clamp(2.5rem, 8svh, 4.5rem) auto 0;
+  margin: clamp(2.5rem, 8 * var(--svh), 4.5rem) auto 0;
   text-align: start;
 }
 
@@ -3432,7 +3437,7 @@
   flex-direction: column;
   align-items: center;
   gap: 1rem;
-  margin: clamp(3rem, 10svh, 5.5rem) 0 0;
+  margin: clamp(3rem, 10 * var(--svh), 5.5rem) 0 0;
   color: var(--quiet);
   font-size: clamp(1rem, 0.9rem + 0.5vw, 1.25rem);
 }
@@ -3470,7 +3475,7 @@
    visitor's theme, and every colour in there takes its light value. The top bar goes out with the first half of
    the dawn and comes back with the second, light (finale.js marks the page is-day from halfway). */
 .dawn {
-  height: 70svh;
+  height: calc(70 * var(--svh));
 }
 
 .dawn::before {
@@ -3505,7 +3510,7 @@
    half its strength until the box is ticked. The box and the two parts are sheets of the bar's own glass
    (.glass, index.html), through which the aura shows. */
 .install {
-  padding-block: clamp(4rem, 18svh, 10rem) clamp(3rem, 10svh, 6rem);
+  padding-block: clamp(4rem, 18 * var(--svh), 10rem) clamp(3rem, 10 * var(--svh), 6rem);
   text-align: center;
 }
 
@@ -3844,8 +3849,8 @@
 }
 
 /* With a system named, the others wait in a menu, the page's own kind (.menu, index.html). It hangs from its
-   button, and goes up instead where there is no room under it. A browser that cannot tie a menu to its button
-   leaves it where a popover stands by itself: in the middle of the screen. */
+   button and follows it, and goes up instead where the screen has no room under it. A browser that cannot tie
+   a menu to its button leaves it where a popover stands by itself: in the middle of the screen. */
 :root:is([data-os='mac'], [data-os='windows'], [data-os='linux']) .get-more {
   display: flex;
   anchor-name: --get-more;
@@ -3869,7 +3874,6 @@
 
 @supports (position-area: bottom) {
   :root:is([data-os='mac'], [data-os='windows'], [data-os='linux']) .get-list {
-    position: absolute;
     inset: auto;
     margin: 0.25rem 0 0.25rem -0.375rem;
     position-anchor: --get-more;
@@ -4154,7 +4158,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr); /* as wide as the screen, however wide the drawing */
   justify-items: center;
-  padding-top: clamp(4rem, 18svh, 10rem);
+  padding-top: clamp(4rem, 18 * var(--svh), 10rem);
   text-align: center;
 }
 
@@ -4240,7 +4244,7 @@
    them as they have over them */
 .made:has(.castle[hidden]),
 :root:not(.js) .made {
-  padding-bottom: clamp(4rem, 18svh, 10rem);
+  padding-bottom: clamp(4rem, 18 * var(--svh), 10rem);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -4271,7 +4275,7 @@
 .foot {
   /* it lies a pixel over the part before it: where the two meet on a fraction of a pixel nothing shows between */
   margin-top: -1px;
-  padding: calc(clamp(2.5rem, 8svh, 4.5rem) + 1px) var(--edge-end) calc(2rem + env(safe-area-inset-bottom))
+  padding: calc(clamp(2.5rem, 8 * var(--svh), 4.5rem) + 1px) var(--edge-end) calc(2rem + env(safe-area-inset-bottom))
     var(--edge-start);
   font-size: 0.875rem;
   line-height: 1.5;
@@ -4343,7 +4347,7 @@
   justify-content: space-between;
   gap: 0.25rem 2rem;
   max-width: var(--page);
-  margin: clamp(2rem, 6svh, 3.5rem) auto 0;
+  margin: clamp(2rem, 6 * var(--svh), 3.5rem) auto 0;
   color: var(--quiet);
   font-size: 0.8125rem;
 }
@@ -4361,43 +4365,43 @@
 /* The chapters' roads, held under the same conditions as the others: the claim stays, the captions take turns
    under it as the desk's do (above), and so do the pictures. A chapter says how long its road is (--road) and
    how far from the top of the screen its stage is held (--held-at). */
-@media (height >= 30rem) and (prefers-reduced-motion: no-preference) {
-  .js .chapter-stage {
+@media (prefers-reduced-motion: no-preference) {
+  .js:where(.is-tall) .chapter-stage {
     position: sticky;
     top: var(--held-at);
     padding-bottom: var(--space);
   }
 
-  .js .chapter::after {
+  .js:where(.is-tall) .chapter::after {
     content: '';
     display: block;
     height: var(--road);
   }
 
-  .js .chapter .captions {
+  .js:where(.is-tall) .chapter .captions {
     display: grid;
     grid-template-columns: minmax(0, 1fr); /* as wide as the stage, however long a word in it */
     margin-top: 0;
   }
 
-  .js .chapter .caption {
+  .js:where(.is-tall) .chapter .caption {
     margin-top: 0.125em;
   }
 
-  .js .chapter .topic {
+  .js:where(.is-tall) .chapter .topic {
     margin-top: 0;
   }
 
-  .js :is(.seal-scene, .quiet-scene, .finale-scene) {
-    margin-top: clamp(1.5rem, 4.5svh, 2.75rem);
+  .js:where(.is-tall) :is(.seal-scene, .quiet-scene, .finale-scene) {
+    margin-top: clamp(1.5rem, 4.5 * var(--svh), 2.75rem);
   }
 
   /* Only yours, played by seal.js: six steps, two of them with a memo to turn. Its stage stands about the
      middle of the screen, and on a shorter screen higher: never so low that there is less than 39rem under its
      top, which is what the tallest of its captions and pictures take together, and never under the top bar. */
-  .js .seal {
-    --road: 330svh;
-    --held-at: max(calc(var(--header) + 0.75rem), min(calc(50svh - 14rem), calc(100svh - 39rem)));
+  .js:where(.is-tall) .seal {
+    --road: calc(330 * var(--svh));
+    --held-at: max(calc(var(--header) + 0.75rem), min(calc(50 * var(--svh) - 14rem), calc(100 * var(--svh) - 39rem)));
   }
 
   /* Over the memo's card the two lines take turns in one place, each on the card's edge of it. That the
@@ -4405,95 +4409,91 @@
      at all (seal.js). The place is two lines tall, because on a phone those words take two, and its upper
      line lies in the room over the scene: so the card stands where it would under one line, and does not
      move when one gives way to the other. Words that take a third line push the card down by that line. */
-  .js .seal-status {
+  .js:where(.is-tall) .seal-status {
     align-items: end;
     gap: 0;
     min-height: 2.6em;
     margin-top: -1.3em;
   }
 
-  .js .seal-status p {
+  .js:where(.is-tall) .seal-status p {
     grid-area: 1 / 1;
   }
 
-  .js .seal-label {
+  .js:where(.is-tall) .seal-label {
     transition: opacity 250ms ease-out;
   }
 
-  .js .seal.is-live[data-step='1'] .seal-label {
+  .js:where(.is-tall) .seal.is-live[data-step='1'] .seal-label {
     opacity: 0;
   }
 
   /* A short screen holds the stage only without the line over the card, with less room between its parts,
      and with the three places drawn smaller. */
-  @media (height < 38rem) {
-    .js .seal-status {
-      display: none;
-    }
-
-    .js .seal-text {
-      padding-block: 0.5rem;
-      line-height: 1.45;
-    }
-
-    .js .seal-scene {
-      margin-top: 1rem;
-    }
-
-    .js .seal-places {
-      --place-size: clamp(3.25em, 7.5svh, 4em);
-      margin-top: 0.75rem;
-    }
-
-    .js .seal-place {
-      gap: 0.375em;
-    }
+  .js:where(.is-short) .seal-status {
+    display: none;
   }
 
-  .js .seal-touch,
-  .js .seal-key {
+  .js:where(.is-short) .seal-text {
+    padding-block: 0.5rem;
+    line-height: 1.45;
+  }
+
+  .js:where(.is-short) .seal-scene {
+    margin-top: 1rem;
+  }
+
+  .js:where(.is-short) .seal-places {
+    --place-size: clamp(3.25em, 7.5 * var(--svh), 4em);
+    margin-top: 0.75rem;
+  }
+
+  .js:where(.is-short) .seal-place {
+    gap: 0.375em;
+  }
+
+  .js:where(.is-tall) .seal-touch,
+  .js:where(.is-tall) .seal-key {
     display: block;
   }
 
-  .js .seal-ask {
+  .js:where(.is-tall) .seal-ask {
     display: grid;
   }
 
   /* Quiet, played by quiet.js: five steps. The phone takes the height the captions leave it, so the stage
      fills the screen from a little under the top bar; on a screen tall enough for the phone at its full size
      it stands about the middle, and on a short one right under the bar. */
-  .js .quiet {
-    --road: 270svh;
-    --held-at: max(calc(var(--header) + 2rem), calc(50svh - var(--captions-room) - 1rem));
+  .js:where(.is-tall) .quiet {
+    --road: calc(270 * var(--svh));
+    --held-at: max(calc(var(--header) + 2rem), calc(50 * var(--svh) - var(--captions-room) - 1rem));
   }
 
-  @media (height < 38rem) {
-    .js .quiet {
-      --held-at: calc(var(--header) + 0.75rem);
-    }
-
-    .js .quiet-scene {
-      margin-top: 1rem;
-    }
+  .js:where(.is-short) .quiet {
+    --held-at: calc(var(--header) + 0.75rem);
   }
 
-  .js :is(.quiet-widget, .quiet-apps, .quiet-dock) {
+  .js:where(.is-short) .quiet-scene {
+    margin-top: 1rem;
+  }
+
+  .js:where(.is-tall) :is(.quiet-widget, .quiet-apps, .quiet-dock) {
     display: grid;
   }
 
-  .js .quiet-take {
+  .js:where(.is-tall) .quiet-take {
     display: contents;
   }
 
   /* The finale, played by finale.js: the words alone, then five sums. Its stage stands about the middle of
      the screen, and higher on a shorter one, as the sealed memo's does. */
-  .js .finale {
-    --road: 330svh;
-    --held-at: max(calc(var(--header) + 0.75rem), min(calc(50svh - 15rem), calc(100svh - 36rem)));
+  .js:where(.is-tall) .finale {
+    --road: calc(330 * var(--svh));
+    --held-at: max(calc(var(--header) + 0.75rem), min(calc(50 * var(--svh) - 15rem), calc(100 * var(--svh) - 36rem)));
   }
 
   /* before the first sum the words stand alone: larger, and lower, where the answers will be */
-  .js .finale .topic {
+  .js:where(.is-tall) .finale .topic {
     transform-origin: 50% 0;
     transition:
       opacity 200ms ease-out,
@@ -4501,24 +4501,22 @@
       translate 600ms cubic-bezier(0.2, 0, 0, 1);
   }
 
-  .js .finale[data-step='0'] .topic {
+  .js:where(.is-tall) .finale[data-step='0'] .topic {
     scale: 1.15;
-    translate: 0 min(24svh, 12rem);
+    translate: 0 min(24 * var(--svh), 12rem);
   }
 
   /* a short screen holds the stage with a smaller answer and less room between its parts */
-  @media (height < 38rem) {
-    .js .finale-scene {
-      margin-top: 1rem;
-    }
+  .js:where(.is-short) .finale-scene {
+    margin-top: 1rem;
+  }
 
-    .js .sum-answer {
-      --room: 16svh;
-    }
+  .js:where(.is-short) .sum-answer {
+    --room: calc(16 * var(--svh));
   }
 
   @media (width >= 45rem) {
-    .js .finale[data-step='0'] .topic {
+    .js:where(.is-tall) .finale[data-step='0'] .topic {
       scale: 1.35;
     }
   }
@@ -4537,7 +4535,7 @@
   .seal-track::before,
   .seal-track::after,
   .seal-carrier,
-  .folder-state::before,
+  .is-explorer .folder-state::before,
   .install .aura,
   .install-tick,
   .install-tick svg,
@@ -4545,7 +4543,7 @@
   .get,
   .get-more,
   .get-more svg,
-  .get-list,
+  :root:is([data-os='mac'], [data-os='windows'], [data-os='linux']) .get-list:popover-open,
   .get-list a,
   .get-fine a,
   .install-stores > span,

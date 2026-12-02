@@ -8,6 +8,17 @@
  */
 export const clamp01 = value => Math.min(Math.max(value, 0), 1);
 
+/**
+ * The screen's height as the styles count it: a hundred of their `--svh`, which the script in the page's head
+ * sets. On a phone that is the height the page loaded at, and it stays so while the browser's own bars slide in
+ * and out; where a road begins goes by this, so that a road does not shift each time a bar does. Until the
+ * script has had a height to take, it is the window's.
+ */
+export function screenHeight() {
+  const unit = getComputedStyle(document.documentElement).getPropertyValue('--svh');
+  return unit.endsWith('px') ? 100 * parseFloat(unit) : innerHeight;
+}
+
 /** Which of `steps` equal stretches of a road `progress` lies in. */
 export const stretch = (progress, steps) => Math.min(Math.floor(progress * steps), steps - 1);
 

@@ -4,10 +4,10 @@
  *   node tools/release.mjs
  *
  * A download in `index.html` is a link marked with the file it leads to (`data-file`). This rewrites where each
- * leads, and touches nothing else. The desktop files are the ones the release mirror names: its manifest is read
- * as the page itself reads it once a visitor has ticked the box (`assets/release.js`). The Android file is the
- * newest release's on the forge, which has to be asked itself: the mirror keeps no Android releases, so the page
- * cannot find that one out and has it from here alone.
+ * leads, and touches nothing else. The desktop files are those of the release the mirror names as the newest:
+ * its manifest is read as the page itself reads it once a visitor has ticked the box (`assets/release.js`). The
+ * Android file is the newest release's on the forge, which has to be asked itself: the mirror keeps no Android
+ * releases, so the page cannot find that one out and has it from here alone.
  *
  * Run it before the site is published, and `node tools/check-install.mjs` after it.
  */

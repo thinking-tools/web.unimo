@@ -167,7 +167,11 @@ for (const [file, content] of written) {
   const here = posix.dirname(file);
   const beside = names.map(name => `./${posix.relative(here, name)}${name.endsWith('/') ? '/' : ''}`);
   const mayBegin = { './': beside, '/': [] }; // by how a name starts: what may begin there
-  for (const { 0: start, index } of content.matchAll(/assets\/|(?<=["'`(])\.?\/(?=\w)/g))
+  // a name begins after a quote or a sheet's `url(`: after a bare bracket a script has its patterns (`(/x/`)
+  const starts = [...content.matchAll(/assets\/|(?<=["'`]|url\()\.?\/(?=\w)/g)];
+  // in the page, the root alone is a name too, where a link leads to it ("/", "/#install")
+  if (extname(file) === '.html') starts.push(...content.matchAll(/(?<=\b(?:href|src)=["'])\/(?=["'#?])/g));
+  for (const { 0: start, index } of starts)
     if (!(mayBegin[start] ?? names).some(name => content.startsWith(name, index)))
       lost.push(`${file}: ${content.slice(index, index + 48)}`);
   for (const [name, onItsOwn] of plain) if (onItsOwn.test(content)) lost.push(`${file}: ${name}`);

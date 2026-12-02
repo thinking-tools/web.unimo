@@ -12,6 +12,13 @@ on:
 permissions:
   contents: read
 
+# One run of a branch at a time, in the order of the pushes: a run under way is let finish, and of those that
+# wait only the newest is kept. So an older build never lands on top of a newer one, and no preview is cut off
+# half way.
+concurrency:
+  group: site-${{ github.ref_name }}
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -44,10 +51,6 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.pages.outputs.page_url }}
-    # one at a time, and one under way is let finish: a preview cut off half way is no preview
-    concurrency:
-      group: pages
-      cancel-in-progress: false
     steps:
       - id: pages
         uses: actions/deploy-pages@v5

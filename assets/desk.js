@@ -9,7 +9,7 @@
  * caption and the bar) is caught again further up the screen and held for a road of its own, on which the steps
  * from its `data-from` on are played.
  */
-import { followRoad, stepsOf, stretch } from './road.js';
+import { followRoad, screenHeight, stepsOf, stretch } from './road.js';
 import { spin } from './spinner.js';
 
 const desk = document.querySelector('.desk');
@@ -44,7 +44,7 @@ followRoad(
     hasRoads = isHeld;
     show();
   },
-  ({ caughtAt }) => caughtAt - LEAD_SCREENS * innerHeight,
+  ({ caughtAt }) => caughtAt - LEAD_SCREENS * screenHeight(),
 );
 
 // The second road is the stage's own distance, scrolled once the stage itself has been let go. It ends where

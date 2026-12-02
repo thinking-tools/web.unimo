@@ -6,7 +6,7 @@
  * scrolling back plays it backwards.
  */
 import { whenTextChanges } from './lang.js';
-import { clamp01, followRoad } from './road.js';
+import { clamp01, followRoad, screenHeight } from './road.js';
 
 const journey = document.querySelector('.journey');
 const stage = journey.querySelector('.stage');
@@ -73,7 +73,7 @@ function begin({ caughtAt, heldAt }) {
   );
   const em = parseFloat(getComputedStyle(launcher).fontSize);
   const whereTheBarRests = caughtAt + heldAt; // from the top of the page: the stage starts with the bar
-  const whereTheListFits = whereTheBarRests + em * (BAR_EMS + mostRows * ROW_EMS) + em - innerHeight;
+  const whereTheListFits = whereTheBarRests + em * (BAR_EMS + mostRows * ROW_EMS) + em - screenHeight();
   roadStart = Math.max(caughtAt, whereTheListFits, 0);
   return roadStart;
 }
