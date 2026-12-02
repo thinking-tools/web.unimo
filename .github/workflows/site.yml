@@ -1,0 +1,53 @@
+# Builds the site on every push to dev and to main.
+# What dev builds is the preview: GitHub Pages serves it, and serves nothing else.
+# What main builds is kept with the run as "dist", for the public release, which is another script's to make.
+# README, "Publishing", says what has to be set in the repository for this.
+name: site
+
+on:
+  push:
+    branches: [dev, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4 # the one bun.lock was written by
+      - run: bun install --frozen-lockfile
+      - run: node tools/check-install.mjs
+      - run: bun run build
+      - if: github.ref_name == 'dev'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+      - if: github.ref_name == 'main'
+        uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist
+          if-no-files-found: error
+
+  preview:
+    if: github.ref_name == 'dev'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    # one at a time, and one under way is let finish: a preview cut off half way is no preview
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@v5

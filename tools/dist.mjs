@@ -20,7 +20,7 @@
  *
  * The build fails, and leaves `dist/` as it was, if a file is named that is not there, if hashed files name each
  * other in a circle, if esbuild warns about a script or a sheet, or if what would be published still names a file
- * in a way the build does not read. README, "Publishing".
+ * in a way the build does not read, from the site's root for one. README, "Publishing".
  */
 import { formatMessagesSync, transformSync } from 'esbuild';
 import { createHash } from 'node:crypto';
@@ -80,12 +80,14 @@ const SMALL = {
 
 /* ── the names files call each other by ───────────────── */
 
-// A name stands in quotes or in a sheet's `url(…)`. It starts at the site's root ("/assets/…", in the page's
-// head also behind the site's own address) or, in a script, beside the script ("./…"). One that ends in a
-// slash, or runs on into a part the script fills in while the page runs, is a folder's.
+// A name stands in quotes or in a sheet's `url(…)`, and starts beside the file that names it ("./…"): the site
+// then runs from a folder as well as from the root of a domain, and GitHub's pages serve it from a folder. Only
+// a name that has to be whole stands behind the site's own address: the picture a shared link shows, in the
+// page's head. One that ends in a slash, or runs on into a part the script fills in while the page runs, is a
+// folder's.
 // shortcut: a name with nothing in front of it ("x.png" in a sheet's url, new URL('x.json', import.meta.url)) is
 // read only by the last check below, which refuses it; teach NAME that form when a file is first named so.
-const NAME = /(?<=["'`(])((?:https:\/\/unimo\.app)?\/|\.\/)([\w./-]+?)(\.\w+(?=["'`)])|\/(?=["'`]|\$\{))/g;
+const NAME = /(?<=["'`(])(https:\/\/unimo\.app\/|\.\/)([\w./-]+?)(\.\w+(?=["'`)])|\/(?=["'`]|\$\{))/g;
 
 /** A file's or a folder's path in the site → the path it is published at; undefined while it is in the making. */
 const published = new Map();
@@ -147,8 +149,9 @@ publish(PAGE);
 // way (two addresses in one `srcset`, no quotes, a name put together from parts while the page runs) was neither
 // followed nor rewritten, and would send a browser for a file that is not there. So in the text of what is
 // published, a published name has to begin wherever it says "assets/" and wherever a string starts with "./";
-// and no file under `assets/` may be there by the plain name it has in the site, unless in an address elsewhere
-// ("//host/…/").
+// no string may start at the site's root ("/x…"), which is somewhere else once the site is served from a
+// folder; and no file under `assets/` may be there by the plain name it has in the site, unless in an address
+// elsewhere ("//host/…/").
 const names = [...new Set([...published.values(), ...written.keys()])];
 const plain = readdirSync(join(site, HASHED), { recursive: true })
   .map(path => basename(path))
@@ -163,8 +166,9 @@ for (const [file, content] of written) {
   if (!(extname(file) in SMALL)) continue;
   const here = posix.dirname(file);
   const beside = names.map(name => `./${posix.relative(here, name)}${name.endsWith('/') ? '/' : ''}`);
-  for (const { 0: start, index } of content.matchAll(/assets\/|(?<=["'`])\.\//g))
-    if (!(start === './' ? beside : names).some(name => content.startsWith(name, index)))
+  const mayBegin = { './': beside, '/': [] }; // by how a name starts: what may begin there
+  for (const { 0: start, index } of content.matchAll(/assets\/|(?<=["'`(])\.?\/(?=\w)/g))
+    if (!(mayBegin[start] ?? names).some(name => content.startsWith(name, index)))
       lost.push(`${file}: ${content.slice(index, index + 48)}`);
   for (const [name, onItsOwn] of plain) if (onItsOwn.test(content)) lost.push(`${file}: ${name}`);
 }

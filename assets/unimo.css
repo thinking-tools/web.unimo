@@ -734,7 +734,7 @@
   transition: background-color 200ms ease-out;
 }
 
-.desk:is([data-step='3'], [data-step='4']) .picked {
+.desk:is([data-step='5'], [data-step='6']) .picked {
   background: color-mix(in srgb, #2874d7 35%, transparent);
 }
 
@@ -760,67 +760,6 @@
   inset: auto 0 6.8em;
   width: max-content;
   margin-inline: auto;
-}
-
-/* The unimo folder: a window of the same sheet as the messages, in the part of the screen that the bar, the
-   banner and the phone leave free. Its file is put in a moment after the window is there. */
-.folder {
-  position: absolute;
-  z-index: 1;
-  top: 27em;
-  left: 5em;
-  display: flex;
-  flex-direction: column;
-  width: 54em;
-  height: 27em;
-  border-radius: 1.6em;
-  background: var(--sheet);
-  color: var(--foreground);
-  box-shadow: 0 0.8em 2em rgb(0 0 0 / 0.25);
-  -webkit-backdrop-filter: blur(2em);
-  backdrop-filter: blur(2em);
-}
-
-.folder-head {
-  display: flex;
-  align-items: center;
-  gap: 0.5em;
-  padding: 0.7em 0.9em;
-  border-bottom: 1px solid color-mix(in srgb, var(--foreground) 12%, transparent);
-  font-size: 1.65em;
-  font-weight: 600;
-}
-
-.folder-head .rings {
-  font-size: 1.25em;
-}
-
-.folder-file {
-  flex: 1;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 0.45em;
-  font-size: 1.65em;
-  font-weight: 500;
-  transition:
-    opacity 300ms ease-out 150ms,
-    translate 400ms cubic-bezier(0.2, 0, 0, 1) 150ms;
-}
-
-.folder:not(.on) .folder-file {
-  opacity: 0;
-  translate: 0 -2.5em;
-  transition-delay: 0ms;
-}
-
-.folder-file svg {
-  width: 4.4em;
-  height: 4.4em;
-  padding: 0.9em;
-  border-radius: 1em;
-  background: color-mix(in srgb, var(--foreground) 8%, transparent);
-  fill: color-mix(in srgb, var(--foreground) 75%, transparent);
 }
 
 /* the file on the phone: the row the quiet phone's bar finds things in (below), over this phone's bar */
@@ -851,6 +790,726 @@
   translate: 0 0.8em;
 }
 
+/* ── the unimo folder ───────────────────────────────────── */
+
+/* The unimo folder, open in the visitor's own file manager: Finder on a Mac, GNOME's Files on Linux, Windows'
+   Explorer for everyone else (index.html has the three windows, and says what each lists the folder as). It
+   stands in the part of the screen that the bar, the banner and the phone leave free.
+
+   A window is drawn 48 units wide whatever room it is given (--wide, in the laptop's units), so that one unit
+   is ten points of the real window and a length here can be held against the real thing. What a window's other
+   places and buttons say is not written out: they are bars (<i>), as in the system's own bar. */
+.folder {
+  --wide: 54;
+  --line: max(1px, 0.11em); /* a stroke of a system's line glyphs */
+  --wash: color-mix(in srgb, currentColor 8%, transparent); /* a field, or what is chosen, on either ground */
+  --rule: color-mix(in srgb, currentColor 12%, transparent);
+  position: absolute;
+  z-index: 1;
+  top: calc(27 * var(--unit));
+  left: calc(5 * var(--unit));
+  display: none;
+  width: 48em;
+  height: 24em;
+  overflow: hidden;
+  border-radius: var(--radius);
+  color: var(--ink);
+  box-shadow:
+    0 0 0 1px var(--edge),
+    0 0.5em 1.2em rgb(0 0 0 / 0.16),
+    0 2em 4.5em rgb(0 0 0 / 0.36);
+  font-size: calc(var(--wide) / 48 * var(--unit));
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+:root[data-os='mac'] .is-finder,
+:root[data-os='linux'] .is-files,
+:root:not([data-os='mac'], [data-os='linux']) .is-explorer {
+  display: grid;
+}
+
+/* a window opens where it stands: it does not drop in from above as a message does */
+.desk-scene .folder {
+  transition:
+    opacity 250ms ease-out,
+    scale 350ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.desk-scene .folder:not(.on) {
+  translate: none;
+  scale: 0.96;
+}
+
+/* a word that is not written out */
+.folder i {
+  flex: none;
+  display: block;
+  width: 5em;
+  height: 0.6em;
+  border-radius: 1em;
+  background: color-mix(in srgb, currentColor 24%, transparent);
+}
+
+.folder b {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  font-size: 1.25em;
+  font-weight: 500;
+}
+
+/* unimo's own mark beside its name: the app's icon, at the height of the letters */
+.folder .rings {
+  font-size: 1.15em;
+}
+
+/* The systems' line glyphs. A plus is two crossed strokes; a cross is a plus turned an eighth; an arrow is the
+   corner of a square, turned to point left, right or up. */
+.folder :is(.is-plus, .is-cross),
+:is(.is-explorer, .is-files) .folder-lights i::before {
+  content: '';
+  width: 1em;
+  height: 1em;
+  border-radius: 0;
+  background:
+    linear-gradient(currentColor 0 0) center / 100% var(--line) no-repeat,
+    linear-gradient(currentColor 0 0) center / var(--line) 100% no-repeat;
+}
+
+.folder .is-cross,
+:is(.is-explorer, .is-files) .folder-lights i:last-child::before {
+  rotate: 45deg;
+}
+
+.folder-arrows {
+  display: flex;
+  gap: 1.5em;
+}
+
+.folder-arrows i {
+  width: 0.72em;
+  height: 0.72em;
+  border: solid;
+  border-width: 0 0 var(--line) var(--line);
+  border-radius: 0;
+  background: none;
+  rotate: 45deg;
+}
+
+/* forward, with nowhere to go */
+.folder-arrows i:nth-child(2) {
+  rotate: 225deg;
+  opacity: 0.35;
+}
+
+/* up: a corner turned on its middle points off it, so this one is set back down on the others' line */
+.folder-arrows i:nth-child(3) {
+  translate: 0 0.18em;
+  rotate: 135deg;
+}
+
+.folder-bar,
+.folder-tabs,
+.folder-tools {
+  display: flex;
+  align-items: center;
+}
+
+.folder-tools {
+  gap: 1.3em;
+}
+
+/* The places down a window's side: each its mark and its name, and the one that is open written out. */
+.folder-side {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1.6em;
+}
+
+.folder-side > i {
+  position: relative;
+  margin-inline-start: 2.1em;
+}
+
+.folder-side > i:nth-of-type(3n + 1) {
+  width: 6.4em;
+}
+
+.folder-side > i:nth-of-type(3n + 2) {
+  width: 4.2em;
+}
+
+.folder-side > i::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: -2.1em;
+  width: 1.3em;
+  height: 1.3em;
+  translate: 0 -50%;
+  border-radius: 0.3em;
+  background: var(--tint);
+}
+
+/* the open place takes a row's room and no more: its field reaches into the gaps above and below */
+.folder-side b {
+  margin: -0.62em -0.6em;
+  padding: 0.5em 0.6em;
+  border-radius: 0.45em;
+  background: var(--wash);
+}
+
+/* The file, a moment after the window: carried in from the desktop, set down, and chosen, as a file just
+   dropped is. */
+.folder-file {
+  position: relative;
+  transform-origin: 30% 30%;
+  transition:
+    opacity 300ms ease-out 200ms,
+    translate 500ms cubic-bezier(0.2, 0, 0, 1) 200ms,
+    scale 500ms cubic-bezier(0.2, 0, 0, 1) 200ms;
+}
+
+.folder:not(.on) .folder-file {
+  opacity: 0;
+  translate: 1.6em -2.6em;
+  scale: 1.1;
+  transition-delay: 0ms;
+}
+
+.folder-file > span {
+  font-size: 1.2em;
+}
+
+.folder-files {
+  background: var(--paper);
+}
+
+/* in Finder and in Files a folder is a field of pictures, each over its name */
+:is(.is-finder, .is-files) .folder-files {
+  padding: 1.5em 2em;
+}
+
+:is(.is-finder, .is-files) .folder-file {
+  display: grid;
+  justify-items: center;
+  gap: 0.45em;
+  width: max-content;
+}
+
+:is(.is-finder, .is-files) .folder-file svg {
+  width: 5em;
+  height: 6.25em;
+  filter: drop-shadow(0 0.12em 0.2em rgb(0 0 0 / 0.22));
+}
+
+/* A file's state is the step's to tell: the mark stands from the start, and changes when the phone has the file. */
+.desk-scene .folder-state:not(.on) {
+  opacity: 1;
+  translate: none;
+}
+
+/* ── Finder ── */
+
+/* The side list runs the window's height, with the lights on it, and the desktop shows through. The window
+   itself is clear for that: the paper is the bar's and the files'. */
+.is-finder {
+  --radius: 1.3em;
+  --paper: light-dark(#ffffff, #1e1e1e);
+  --ink: light-dark(#262626, #dfdfdf);
+  --edge: light-dark(rgb(0 0 0 / 0.2), rgb(0 0 0 / 0.65));
+  --tint: light-dark(#007aff, #0a84ff);
+  grid-template: 5.2em 1fr / 14em 1fr;
+}
+
+.is-finder .folder-side {
+  grid-row: 1 / -1;
+  padding: 5.6em 1.6em 0;
+  background: light-dark(rgb(240 240 240 / 0.74), rgb(40 40 42 / 0.7));
+  box-shadow: inset -1px 0 light-dark(rgb(0 0 0 / 0.09), rgb(0 0 0 / 0.5));
+  -webkit-backdrop-filter: blur(2.5em) saturate(1.8);
+  backdrop-filter: blur(2.5em) saturate(1.8);
+}
+
+.is-finder .folder-lights {
+  position: absolute;
+  top: 2em;
+  left: 2em;
+  display: flex;
+  gap: 0.8em;
+}
+
+.is-finder .folder-lights i {
+  width: 1.2em;
+  height: 1.2em;
+  background: #ff5f57;
+  box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.18);
+}
+
+.is-finder .folder-lights i:nth-child(2) {
+  background: #febc2e;
+}
+
+.is-finder .folder-lights i:nth-child(3) {
+  background: #28c840;
+}
+
+/* "Favourites", "Locations": a heading over its places, with no mark of its own */
+.is-finder .folder-label {
+  width: 4.4em;
+  height: 0.5em;
+  margin-inline-start: 0;
+  opacity: 0.6;
+}
+
+.is-finder .folder-label::before {
+  content: none;
+}
+
+.is-finder .folder-label ~ .folder-label {
+  margin-top: 0.5em;
+}
+
+/* in Finder's side list the ring is a symbol like the others there, in the system's blue */
+.is-finder .folder-side .rings {
+  background: var(--tint);
+}
+
+.is-finder .folder-side b {
+  background: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.14));
+}
+
+.is-finder .folder-bar {
+  gap: 1.8em;
+  padding-inline: 1.8em 1.4em;
+  background: var(--paper);
+}
+
+.is-finder .folder-bar b {
+  font-size: 1.5em;
+  font-weight: 700;
+}
+
+.is-finder .folder-tools {
+  margin-inline-start: auto;
+}
+
+.is-finder .folder-tools i {
+  width: 1.5em;
+  height: 1.5em;
+  border-radius: 0.4em;
+  background: color-mix(in srgb, currentColor 16%, transparent);
+}
+
+/* the search field */
+.is-finder .folder-tools i:last-child {
+  width: 8.5em;
+  height: 2.3em;
+  border-radius: 0.65em;
+  background: var(--wash);
+}
+
+/* chosen: the picture on a grey field, the name on the system's blue */
+.is-finder .folder-file svg {
+  box-sizing: content-box;
+  padding: 0.5em 1em;
+  border-radius: 0.6em;
+  background: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.12));
+}
+
+.is-finder .folder-file > span {
+  padding: 0.12em 0.45em;
+  border-radius: 0.3em;
+  background: light-dark(#0063e1, #0058d0);
+  color: #ffffff;
+  font-weight: 500;
+}
+
+/* on its way up, Finder shows how far beside the name; once the file is up, nothing */
+.is-finder .folder-state {
+  position: absolute;
+  inset: auto -1.7em 0.28em auto;
+  width: 1.15em;
+  height: 1.15em;
+  border-radius: 50%;
+  background: conic-gradient(color-mix(in srgb, currentColor 55%, transparent) 62%, transparent 0);
+  box-shadow: inset 0 0 0 var(--line) color-mix(in srgb, currentColor 55%, transparent);
+  transition: opacity 250ms ease-out;
+}
+
+.is-finder .folder-state.on {
+  opacity: 0;
+}
+
+/* ── Explorer ── */
+
+/* Windows 11's: a strip of tabs with the window's three buttons at its end, the bar with the address under it,
+   and the files as a list with a line per file. */
+.is-explorer {
+  --radius: 0.8em;
+  --paper: light-dark(#ffffff, #191919);
+  --bar: light-dark(#fbfbfb, #2c2c2c);
+  --ink: light-dark(#1b1b1b, #ffffff);
+  --edge: light-dark(rgb(0 0 0 / 0.26), rgb(255 255 255 / 0.16));
+  --tint: light-dark(#005fb8, #60cdff);
+  --good: light-dark(#0f7b0f, #6ccb5f);
+  grid-template: 3.6em 4.2em 1fr / 14em 1fr;
+  background: light-dark(#eef1f6, #202020); /* the strip, which takes a little of the desktop's colour */
+}
+
+.is-explorer :is(.folder-tabs, .folder-bar) {
+  grid-column: 1 / -1;
+}
+
+.is-explorer .folder-tabs {
+  align-items: flex-end;
+  gap: 1.3em;
+  padding-inline-start: 0.8em;
+}
+
+/* the one tab: the bar's own colour, running into it */
+.is-explorer .folder-tabs b {
+  width: 13.6em;
+  height: 2.4em;
+  padding-inline: 0.8em;
+  border-radius: 0.6em 0.6em 0 0;
+  background: var(--bar);
+  font-size: 1.2em;
+  font-weight: 400;
+}
+
+.is-explorer .folder-tabs b .is-cross {
+  width: 0.9em;
+  height: 0.9em;
+  margin-inline-start: auto;
+}
+
+.is-explorer .folder-tabs > .is-plus {
+  margin-bottom: 1em;
+  opacity: 0.8;
+}
+
+/* the window's buttons: to the taskbar, to the whole screen, shut */
+.is-explorer .folder-lights {
+  align-self: stretch;
+  display: flex;
+  margin-inline-start: auto;
+}
+
+:is(.is-explorer, .is-files) .folder-lights i {
+  display: grid;
+  place-items: center;
+  background: none;
+}
+
+/* to the taskbar: one stroke. To the whole screen: a square. */
+:is(.is-explorer, .is-files) .folder-lights i:first-child::before {
+  background: linear-gradient(currentColor 0 0) center / 100% var(--line) no-repeat;
+}
+
+:is(.is-explorer, .is-files) .folder-lights i:nth-child(2)::before {
+  border: var(--line) solid;
+  border-radius: 0.16em;
+  background: none;
+}
+
+.is-explorer .folder-lights i {
+  width: 4.6em;
+  height: 100%;
+  border-radius: 0;
+}
+
+.is-explorer .folder-lights i:last-child::before {
+  width: 1.25em;
+  height: 1.25em;
+}
+
+.is-explorer .folder-bar {
+  gap: 1.5em;
+  padding-inline: 1.7em 1.2em;
+  background: var(--bar);
+  box-shadow: inset 0 -1px var(--rule);
+}
+
+/* the address, and after it the search field */
+.is-explorer :is(.folder-path, .folder-tools i) {
+  height: 2.25em;
+  border-radius: 0.4em;
+  background: light-dark(rgb(0 0 0 / 0.045), rgb(255 255 255 / 0.06));
+}
+
+.is-explorer .folder-path {
+  flex: 1;
+  gap: 0.7em;
+  padding-inline: 0.8em;
+  font-size: 1.2em;
+  font-weight: 400;
+}
+
+.is-explorer .folder-tools i {
+  width: 9em;
+  height: 2.7em;
+}
+
+.is-explorer .folder-side {
+  padding: 1.3em 1.1em 0 1.4em;
+  background: var(--paper);
+  box-shadow: inset -1px 0 var(--rule);
+}
+
+.is-explorer .folder-side hr {
+  width: 100%;
+  height: 1px;
+  margin: -0.35em 0;
+  border: 0;
+  background: var(--rule);
+}
+
+/* under the line the places are folders, in Windows' yellow: a tab, and the folder's front before it */
+.is-explorer .folder-side hr ~ i::before {
+  width: 1.45em;
+  height: 1.15em;
+  border-radius: 0.18em;
+  background:
+    linear-gradient(#ffd75e, #f5b300) 0 100% / 100% 80% no-repeat,
+    linear-gradient(#e2a100 0 0) 0 0 / 48% 60% no-repeat;
+}
+
+/* the open place wears the mark Windows gives one: a short bar in its blue */
+.is-explorer .folder-side b {
+  position: relative;
+  font-size: 1.2em;
+  font-weight: 400;
+}
+
+.is-explorer .folder-side b::before {
+  content: '';
+  position: absolute;
+  inset: 28% auto 28% 0;
+  width: 0.25em;
+  border-radius: 1em;
+  background: var(--tint);
+}
+
+.is-explorer .folder-files {
+  padding-inline: 0.6em;
+}
+
+/* a file's line: its picture, its name, its state, when it was changed, its size; and over the lines their heads */
+.is-explorer :is(.folder-cols, .folder-file) {
+  display: grid;
+  grid-template-columns: 1.5em 1fr 3.4em 6.4em 4.6em;
+  align-items: center;
+  gap: 0 1em;
+  padding-inline: 1em 0.9em;
+}
+
+.is-explorer .folder-cols {
+  height: 2.7em;
+  opacity: 0.75;
+}
+
+.is-explorer .folder-cols i {
+  width: 3em;
+  height: 0.5em;
+}
+
+.is-explorer .folder-cols i:first-child {
+  grid-column: span 2;
+}
+
+.is-explorer .folder-cols i:nth-child(3) {
+  width: 5.2em;
+}
+
+.is-explorer .folder-file {
+  height: 3em;
+  border-radius: 0.4em;
+  background: light-dark(#cce8ff, rgb(255 255 255 / 0.1));
+}
+
+.is-explorer .folder-file svg {
+  width: 1.5em;
+  height: 1.875em;
+}
+
+.is-explorer .folder-file small {
+  font-size: 1.2em;
+  opacity: 0.7;
+}
+
+/* Its state, as Explorer marks a file in such a folder: two arrows after each other while it is on its way
+   up, and a ring with a tick, in green, once it is up and still on this computer. */
+.is-explorer .folder-state {
+  display: grid;
+  place-items: center;
+  width: 1.4em;
+  height: 1.4em;
+  border: var(--line) solid;
+  border-color: var(--tint) transparent;
+  background: none;
+  rotate: -35deg;
+  transition:
+    border-color 250ms ease-out,
+    rotate 400ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.is-explorer .folder-state.on {
+  border-color: var(--good);
+  rotate: 0deg;
+}
+
+.is-explorer .folder-state::before {
+  content: '';
+  width: 0.34em;
+  height: 0.62em;
+  margin-top: -0.14em;
+  border: solid var(--good);
+  border-width: 0 var(--line) var(--line) 0;
+  rotate: 45deg;
+  opacity: 0;
+  transition: opacity 250ms ease-out;
+}
+
+.is-explorer .folder-state.on::before {
+  opacity: 1;
+}
+
+/* ── Files ── */
+
+/* GNOME's: the side list and the files each under a bar of their own, the address as a field in the middle,
+   and the one button that shuts the window. */
+.is-files {
+  --radius: 1.4em;
+  --paper: light-dark(#ffffff, #1d1d20);
+  --ink: light-dark(#2e2e33, #ffffff);
+  --edge: light-dark(rgb(0 0 0 / 0.2), rgb(255 255 255 / 0.12));
+  --tint: color-mix(in srgb, currentColor 62%, transparent); /* its marks are in the text's own colour */
+  --blue: light-dark(#3584e4, #78aeed);
+  grid-template: 4.6em 1fr / 14em 1fr;
+}
+
+.is-files .folder-side {
+  grid-row: 1 / -1;
+  padding: 0 1.5em;
+  background: light-dark(#ebebed, #2e2e32);
+}
+
+/* the side list's own bar: the search, the program's name, its menu */
+.is-files .folder-side .folder-tools {
+  justify-content: space-between;
+  height: 4.6em;
+  margin-bottom: -0.4em;
+}
+
+.is-files .folder-side .folder-tools i:nth-child(odd) {
+  width: 1.3em;
+  height: 1.3em;
+  border-radius: 0.35em;
+}
+
+.is-files .folder-side .folder-tools i:nth-child(2) {
+  width: 3.4em;
+  height: 0.7em;
+  background: color-mix(in srgb, currentColor 70%, transparent);
+}
+
+.is-files .folder-side b {
+  font-weight: 400;
+}
+
+/* the mounted folder's own mark */
+.is-files .folder-side b i {
+  width: 1.05em;
+  height: 1.05em;
+  border-radius: 0.25em;
+  background: var(--tint);
+}
+
+.is-files .folder-bar {
+  gap: 1.4em;
+  padding-inline: 1.6em 1em;
+  background: var(--paper);
+}
+
+/* the address: home, and the folders down to this one, the last in full ink */
+.is-files .folder-path {
+  flex: 1;
+  min-width: 0; /* where Ubuntu's three buttons want the room, the address gives it */
+  overflow: hidden;
+  gap: 0;
+  height: 2.6em;
+  padding-inline: 0.8em;
+  border-radius: 0.7em;
+  background: var(--wash);
+  font-weight: 700;
+}
+
+.is-files .folder-path i {
+  width: 1.05em;
+  height: 1.05em;
+  border-radius: 0.25em;
+}
+
+.is-files .folder-path span:not(:last-child) {
+  opacity: 0.55;
+  font-weight: 400;
+}
+
+.is-files .folder-path span::before {
+  content: '/';
+  margin-inline: 0.5em;
+  opacity: 0.45;
+  font-weight: 400;
+}
+
+.is-files .folder-bar .folder-tools i {
+  width: 1.3em;
+  height: 1.3em;
+  border-radius: 0.35em;
+}
+
+.is-files .folder-lights {
+  display: flex;
+  gap: 0.8em;
+}
+
+/* GNOME keeps one button, the one that shuts the window; Ubuntu keeps all three */
+.is-files .folder-lights i {
+  width: 2.2em;
+  height: 2.2em;
+  border-radius: 50%;
+  background: var(--wash);
+}
+
+.is-files .folder-lights i::before {
+  width: 0.8em;
+  height: 0.8em;
+}
+
+.is-files .folder-lights i:last-child::before {
+  width: 1em;
+  height: 1em;
+}
+
+:root:not([data-distro='ubuntu']) .is-files .folder-lights i:not(:last-child) {
+  display: none;
+}
+
+/* and what is chosen there is orange, not blue */
+:root[data-distro='ubuntu'] .is-files {
+  --blue: #e95420;
+}
+
+/* chosen: the picture and its name on a field of GNOME's blue */
+.is-files .folder-file {
+  padding: 0.7em 0.9em 0.6em;
+  border-radius: 0.8em;
+  background: color-mix(in srgb, var(--blue) 24%, transparent);
+}
+
 /* on a wider screen the two stand side by side, the phone a little in front */
 @media (width >= 45rem) {
   .desk-stage {
@@ -878,10 +1537,10 @@
 
   /* the folder stands under the bar's left half, clear of where Windows puts its message */
   .folder {
-    top: 29em;
-    left: 8em;
-    width: 42em;
-    height: 25em;
+    --wide: 46;
+    top: calc(27 * var(--unit));
+    left: calc(8 * var(--unit));
+    height: 29em;
   }
 
   /* Windows, with room for its ways: the apps in the middle of the bar, and a message in the corner above the
@@ -1958,6 +2617,7 @@
   padding: 0.9em;
   border-radius: 1em;
   background: rgb(255 255 255 / 0.12);
+  color: rgb(255 255 255 / 0.75); /* a mark that is drawn as a line */
   fill: rgb(255 255 255 / 0.75);
 }
 
@@ -2840,9 +3500,10 @@
 
 /* ── install ────────────────────────────────────────────── */
 
-/* The seat is taken here: a heading, a note, and the bar, whose list is what can be installed. The page is
-   white again, and behind the bar lies the opening's aura (.aura, index.html), smaller and at half its
-   strength until the box is ticked. */
+/* The seat is taken here: a heading, a note, a box to tick, and on the tick two parts, one for a computer and
+   one for a phone. The page is white again, and behind them lies the opening's aura (.aura, index.html), at
+   half its strength until the box is ticked. The box and the two parts are sheets of the bar's own glass
+   (.glass, index.html), through which the aura shows. */
 .install {
   padding-block: clamp(4rem, 18svh, 10rem) clamp(3rem, 10svh, 6rem);
   text-align: center;
@@ -2855,7 +3516,7 @@
   padding-inline: var(--edge-start) var(--edge-end);
 }
 
-/* the checkbox itself is not drawn: the first row of the list is its label, and looks the part */
+/* the checkbox itself is not drawn: the sheet under the note is its label, and looks the part */
 .install-check {
   position: absolute;
   opacity: 0;
@@ -2864,7 +3525,7 @@
 
 .install-stage {
   position: relative;
-  z-index: 0; /* the aura lies behind the bar, and in front of the page */
+  z-index: 0; /* the aura lies behind the sheets, and in front of the page */
   overflow-x: clip; /* on a phone the aura is wider than the screen */
   display: flex;
   flex-direction: column;
@@ -2877,54 +3538,53 @@
   --aura: 0.5;
   --aura-strength: 0.38; /* this part is light whatever the visitor's theme */
   width: min(140%, 40rem);
-  transition: opacity 900ms ease-out;
+  transition:
+    opacity 900ms ease-out,
+    translate 900ms cubic-bezier(0.2, 0, 0, 1);
 }
 
 .install-check:checked ~ .install-stage .aura {
   --aura: 1;
+  translate: -50% -32%; /* down, behind the parts that open */
 }
 
-/* Here the bar's list is part of the page: it takes its room, and what it lists can be pressed. */
-.install .launcher {
-  height: auto;
-  cursor: auto;
+@media (width >= 45rem) {
+  .install .aura {
+    width: min(100%, 60rem);
+  }
 }
 
-.install .launcher-frame {
-  position: relative;
-}
-
-/* the frame ends on the pills here, not on a list: its lower corners stay its own */
-.install .launcher .launcher-frame {
-  border-end-start-radius: calc(var(--bar-radius) + var(--frame));
-  border-end-end-radius: calc(var(--bar-radius) + var(--frame));
-}
-
-/* a row's second line, where it breaks as on a phone, breaks into even lines and leaves no word alone */
-.install-rows .result-description {
-  text-wrap: balance;
-}
-
-/* The row that is ticked. Until it is, it is the one row there is, and chosen, as a list's first row is. Its
-   tile is the box: empty, then the apps' primary colour with a check in it. */
+/* The box: a square that is empty, then the apps' primary colour with a tick in it, and beside it what the
+   tick says. */
 .install-consent {
+  display: flex;
   align-items: center;
-  background: color-mix(in srgb, var(--accent) 15%, transparent);
+  gap: 0.875rem;
+  width: min(100%, 30rem);
+  padding: 0.75rem 1.25rem 0.75rem 0.75rem;
+  border-radius: 1.25rem;
+  text-align: start;
   cursor: pointer;
-  transition: background-color var(--transition-fast);
 }
 
-.install-consent .result-icon {
+.install-tick {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.625rem;
   outline: 1.5px solid color-mix(in srgb, var(--foreground) 55%, transparent);
   outline-offset: -1.5px;
-  background: none;
   color: var(--primary-foreground);
   transition:
     background-color var(--transition-fast),
     outline-color var(--transition-fast);
 }
 
-.install-consent svg {
+.install-tick svg {
+  width: 1.375rem;
+  height: 1.375rem;
   opacity: 0;
   scale: 0.5;
   transition:
@@ -2932,16 +3592,29 @@
     scale 200ms cubic-bezier(0.2, 0, 0, 1);
 }
 
-.install-check:checked ~ .install-stage .install-consent {
-  background: none;
+.install-consent :is(b, small) {
+  display: block;
 }
 
-.install-check:checked ~ .install-stage .install-consent .result-icon {
+.install-consent b {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.install-consent small {
+  margin-top: 0.125rem;
+  color: var(--quiet);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.install-check:checked ~ .install-stage .install-tick {
   outline-color: transparent;
   background: var(--primary);
 }
 
-.install-check:checked ~ .install-stage .install-consent svg {
+.install-check:checked ~ .install-stage .install-tick svg {
   opacity: 1;
   scale: 1;
 }
@@ -2951,97 +3624,434 @@
   outline-offset: 2px;
 }
 
-/* The list opens on the tick, and its rows come in one after another (--i, in the markup). Closed, the rows
-   take no room and no key reaches them. */
-.install-rows {
+/* The two parts open on the tick. Closed, they take no room and no key reaches them. They are cut while they
+   open, a little outside themselves (--room), where their shadows lie. */
+.install-open {
   display: grid;
   grid-template-rows: 0fr;
-  margin-top: -0.125em; /* the list's gap, which the rows bring with them (below) */
+  width: min(100%, 52rem);
   visibility: hidden;
   transition:
-    grid-template-rows 450ms cubic-bezier(0.2, 0, 0, 1),
-    visibility 0s 450ms;
+    grid-template-rows 500ms cubic-bezier(0.2, 0, 0, 1),
+    visibility 0s 500ms;
 }
 
-.install-check:checked ~ .install-stage .install-rows {
+.install-check:checked ~ .install-stage .install-open {
   grid-template-rows: 1fr;
   visibility: visible;
   transition-delay: 0s;
 }
 
-.install-rows > div {
-  display: flex;
-  flex-direction: column;
-  gap: 0.125em; /* the list's own */
+.install-ways {
+  --room: 1rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
   min-height: 0;
-  padding-top: 0.125em;
+  margin: 0 calc(-1 * var(--room)) calc(-1 * var(--room));
+  padding: 1.5rem var(--room) var(--room);
   overflow: hidden;
 }
 
-/* A row is a link. One row is chosen at a time, as in the apps: the visitor's own system's (--own, below),
-   until the pointer or a key is on another. Only the chosen row says what it will do. The rows keep the
-   markup's order whoever is looking, so that a key goes through them as the eye does. */
-.install-rows .result {
-  --chosen: var(--own, 0);
-  align-items: center;
-  background: color-mix(in srgb, var(--accent) calc(var(--chosen) * 15%), transparent);
-  color: inherit;
-  text-decoration: none;
+/* A part: what installs unimo on one kind of device. The two come in one after the other. */
+.get {
+  --pad: 1.25rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  padding: var(--pad);
+  border-radius: 1.5rem;
+  text-align: start;
   opacity: 0;
-  translate: 0 0.5em;
+  translate: 0 0.75rem;
   transition:
-    opacity 300ms ease-out,
-    translate 300ms cubic-bezier(0.2, 0, 0, 1),
-    background-color var(--transition-fast);
+    opacity 350ms ease-out,
+    translate 450ms cubic-bezier(0.2, 0, 0, 1);
 }
 
-.install-check:checked ~ .install-stage .install-rows .result {
-  --turn: calc(120ms + var(--i) * 45ms);
+.install-check:checked ~ .install-stage .get {
   opacity: 1;
   translate: none;
-  transition-delay: var(--turn), var(--turn), 0s;
+  transition-delay: 120ms;
 }
 
-.install-rows a.result:is(:hover, :focus-visible) {
-  --chosen: 1;
+.install-check:checked ~ .install-stage .get + .get {
+  transition-delay: 200ms;
 }
 
-.install-rows:has(a:is(:hover, :focus-visible)) a.result:not(:hover, :focus-visible),
-.install-rows:has(a:focus-visible) a.result:not(:focus-visible) {
-  --chosen: 0;
+/* on an Android phone the phone's part is the first of the two, to a key or a reader as to the eye */
+:root[data-os='android'] .install-ways {
+  reading-flow: grid-order;
 }
 
-/* the rows are cut at the list's edge while it opens, so a row's ring is drawn inside it */
-.install-rows a.result:focus-visible {
+:root[data-os='android'] .get-phone {
+  order: -1;
+}
+
+.get h3 {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+}
+
+.get-lead,
+.get-fine {
+  margin: 0.5rem 0 0;
+  color: var(--quiet);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.get-lead b {
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+.get code {
+  color: var(--quiet);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+/* ── a computer ── */
+
+/* The visitor's own system's file is the apps' primary button, as at the top of the page, and under it what
+   kind of file that is. Both are there only where the script in the head has named the system. */
+.get > .download,
+.get-fine [data-for] {
+  display: none;
+}
+
+.get > .download {
+  margin-top: 1.25rem;
+}
+
+:root[data-os='mac'] .get > [data-for='mac'],
+:root[data-os='windows'] .get > [data-for='windows'],
+:root[data-os='linux'] .get > [data-for='linux'] {
+  display: flex;
+}
+
+:root[data-os='mac'] .get-fine [data-for='mac'],
+:root[data-os='windows'] .get-fine [data-for='windows'],
+:root[data-os='linux'] .get-fine [data-for='linux'] {
+  display: inline;
+}
+
+.get-others {
+  width: 100%;
+}
+
+/* The other files. Without a system named, there is no button: the list of all the files stands open in the
+   page, a popover in nothing but name, as the page's own menu is on a wide screen. */
+.get-more {
+  display: none;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 2.75rem;
+  margin: 0.25rem 0 -0.625rem -0.5rem;
+  padding: 0 0.5rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: none;
+  color: var(--quiet);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color var(--transition-fast);
+}
+
+.get-more:hover,
+.get-more:has(+ :popover-open) {
+  color: var(--foreground);
+}
+
+.get-more svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: rotate var(--transition-fast);
+}
+
+.get-more:has(+ :popover-open) svg {
+  rotate: 180deg;
+}
+
+.get-list {
+  position: static;
+  display: grid;
+  width: auto;
+  height: auto;
+  margin: 0.75rem -0.625rem -0.5rem;
+  padding: 0;
+  border: 0;
+  overflow: visible;
+  background: none;
+  color: inherit;
+  list-style: none;
+}
+
+/* a file: its system's mark, the system and the kind of file, and how the file's name ends */
+.get-list a {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.25rem;
+  padding: 0.375rem 0.625rem;
+  border-radius: 0.75rem;
+  color: inherit;
+  text-decoration: none;
+  transition: background-color var(--transition-fast);
+}
+
+.get-list a:hover {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.get-list a:focus-visible {
   outline-offset: -2px;
 }
 
-.install-rows a.result .result-hint {
-  display: flex;
-  opacity: var(--chosen);
-  transition: opacity var(--transition-fast);
+.get-list .os {
+  width: 1.25rem;
+  height: 1.25rem;
 }
 
-/* a phone's row has no room for it beside the words */
-@media (width < 30rem) {
-  .install-rows a.result .result-hint {
-    display: none;
+.get-list a > span {
+  flex: 1;
+  display: grid;
+  min-width: 0;
+}
+
+.get-list b {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.get-list small {
+  color: var(--quiet);
+  font-size: 0.8125rem;
+  line-height: 1.35;
+}
+
+/* With a system named, the others wait in a menu, the page's own kind (.menu, index.html). It hangs from its
+   button, and goes up instead where there is no room under it. A browser that cannot tie a menu to its button
+   leaves it where a popover stands by itself: in the middle of the screen. */
+:root:is([data-os='mac'], [data-os='windows'], [data-os='linux']) .get-more {
+  display: flex;
+  anchor-name: --get-more;
+}
+
+:root:is([data-os='mac'], [data-os='windows'], [data-os='linux']) .get-list {
+  position: fixed;
+  inset: 0;
+  width: min(22rem, 100vw - 2 * var(--gutter));
+  height: fit-content;
+  margin: auto;
+  padding: 0.375rem;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--popover);
+  color: var(--foreground);
+  box-shadow:
+    0 4px 6px -1px rgb(0 0 0 / 0.1),
+    0 2px 4px -2px rgb(0 0 0 / 0.1);
+}
+
+@supports (position-area: bottom) {
+  :root:is([data-os='mac'], [data-os='windows'], [data-os='linux']) .get-list {
+    position: absolute;
+    inset: auto;
+    margin: 0.25rem 0 0.25rem -0.375rem;
+    position-anchor: --get-more;
+    position-area: bottom span-right;
+    position-try-fallbacks: flip-block;
+    transform-origin: 0 0;
   }
 }
 
-/* the row of the visitor's own system is the one chosen at the start (the script in the head names the system) */
-:root[data-os='mac'] .install-rows [data-os='mac'],
-:root[data-os='windows'] .install-rows [data-os='windows'],
-:root[data-os='linux'] .install-rows [data-os='linux'],
-:root[data-os='android'] .install-rows [data-os='android'] {
-  --own: 1;
+:root:is([data-os='mac'], [data-os='windows'], [data-os='linux']) .get-list:not(:popover-open) {
+  display: none;
 }
 
-/* Where unimo is not yet to be had: the bar's pills, dimmed. The line under the bar says so, and under a
-   pointer a pill says it too, in place of its name. */
+:root:is([data-os='mac'], [data-os='windows'], [data-os='linux']) .get-list:popover-open {
+  transition:
+    opacity var(--transition-fast),
+    scale var(--transition-fast);
+}
+
+@starting-style {
+  :root:is([data-os='mac'], [data-os='windows'], [data-os='linux']) .get-list:popover-open {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+
+/* the visitor's own system's file is the button already */
+:root[data-os='mac'] .get-list [data-for='mac'],
+:root[data-os='windows'] .get-list [data-for='windows'],
+:root[data-os='linux'] .get-list [data-for='linux'] {
+  display: none;
+}
+
+/* ── a phone ── */
+
+/* The two steps. On a computer each is a code to scan and, beside it, what the code does and the address it
+   stands for. On an Android phone there are no codes: a step is a row to press. */
+.get-steps {
+  counter-reset: step;
+  display: grid;
+  gap: 1rem;
+  width: 100%;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.get-steps li {
+  counter-increment: step;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.qr {
+  flex: none;
+  width: clamp(5.5rem, 28vw, 7.5rem); /* on the narrowest phones it leaves the words their room */
+  aspect-ratio: 1;
+  border-radius: 0.875rem;
+  background: #ffffff;
+  color: #0a0a0a;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.1),
+    0 1px 2px rgb(0 0 0 / 0.06);
+}
+
+.get-steps div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: 0.125rem;
+  min-width: 0;
+  overflow-wrap: anywhere; /* an address is one long word */
+}
+
+/* which step it is, before its name */
+.get-steps :is(a, b)::before {
+  content: counter(step);
+  display: inline-block;
+  width: 1.5em;
+  color: var(--quiet);
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  font-weight: 400;
+}
+
+.get-steps :is(a, b) {
+  color: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration: none;
+}
+
+.get-steps :is(small, code) {
+  margin-inline-start: 1.3125rem; /* under the name, clear of the number */
+}
+
+.get-steps small {
+  color: var(--quiet);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.get-steps a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* Which of a step's parts are there: the link that opens Obtainium only on Android, where Obtainium can be;
+   the codes, and the address of this page under the second, everywhere else. */
+.on-android,
+:root[data-os='android'] :is(.off-android, .qr) {
+  display: none;
+}
+
+:root[data-os='android'] .on-android {
+  display: inline;
+}
+
+/* on Android a step is pressed anywhere on its row */
+:root[data-os='android'] .get-steps li {
+  padding: 0.75rem 0.875rem;
+  border-radius: 0.875rem;
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+:root[data-os='android'] .get-steps a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.get-steps + .get-fine {
+  margin-top: 1rem;
+}
+
+.get-fine a {
+  color: inherit;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-underline-offset: 0.2em;
+  transition: color var(--transition-fast);
+}
+
+.get-fine a:hover {
+  color: var(--foreground);
+}
+
+/* Where unimo is not to be had yet: the stores' names, dimmed, after the words that say so. Under a pointer a
+   name says them too, in place of itself. */
+.install-stores {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid color-mix(in srgb, var(--foreground) 10%, transparent);
+}
+
+.install-stores p {
+  flex-basis: 100%; /* a line of their own on a phone, where the names would not all fit after them */
+  margin: 0;
+  color: var(--quiet);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
 .install-stores > span {
-  flex: 1 1 auto; /* a long name takes its room from a short one, so that none is cut on a phone */
-  padding-inline: calc(0.5 * var(--bar-scale));
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 2rem;
+  padding-inline: 0.75rem;
+  border-radius: 9999px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--foreground) 22%, transparent);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  white-space: nowrap;
   opacity: 0.5;
   transition: opacity var(--transition-fast);
 }
@@ -3053,19 +4063,12 @@
 
 .install-stores > span::after {
   content: attr(data-soon);
-  content: attr(data-soon) / ''; /* drawn, and not read out: the line under the bar is */
+  content: attr(data-soon) / ''; /* drawn, and not read out: the words before the names are */
   position: absolute;
   inset: 0;
   display: grid;
   place-items: center;
   opacity: 0;
-}
-
-.install-soon {
-  margin: 0.75rem 0 0;
-  color: var(--quiet);
-  font-size: 0.8125rem;
-  line-height: 1.5;
 }
 
 @media (hover: hover) {
@@ -3082,9 +4085,48 @@
   }
 }
 
-@media (width >= 45rem) {
-  .install .aura {
-    width: min(100%, 60rem);
+/* With room for it, a part is laid out across: a computer's words to the left and its button to the right; a
+   phone's words to the left and its two steps to the right. */
+@media (width >= 52rem) {
+  .get {
+    --pad: 1.75rem;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 2.5rem;
+  }
+
+  .get > * {
+    grid-column: 1;
+  }
+
+  /* the button stands beside the part's name and the line under it; what is under those takes the full width */
+  .get > .download {
+    grid-area: 1 / 2 / span 2;
+    align-self: center;
+    margin: 0;
+  }
+
+  .get > .get-others {
+    grid-column: 1 / -1;
+  }
+
+  .get-phone {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 23rem);
+    grid-template-rows: auto auto 1fr auto;
+  }
+
+  .get-steps {
+    grid-area: 1 / 2 / -1;
+    align-self: center;
+    margin: 0;
+  }
+
+  .install-stores {
+    align-self: end;
+  }
+
+  .install-stores p {
+    flex-basis: auto;
+    margin-inline-end: 0.25rem;
   }
 }
 
@@ -3495,13 +4537,17 @@
   .seal-track::before,
   .seal-track::after,
   .seal-carrier,
+  .folder-state::before,
   .install .aura,
-  .install-consent,
-  .install-consent .result-icon,
-  .install-consent svg,
-  .install-rows,
-  .install-rows .result,
-  .install-rows a.result .result-hint,
+  .install-tick,
+  .install-tick svg,
+  .install-open,
+  .get,
+  .get-more,
+  .get-more svg,
+  .get-list,
+  .get-list a,
+  .get-fine a,
   .install-stores > span,
   .install-stores > span > span,
   .install-stores > span::after,

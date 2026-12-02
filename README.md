@@ -50,8 +50,8 @@ took only plain text for a drawing, it drew that source.)
 | `assets/finale.js` | The finale: the fifth road. Fades the screen to black, types its sums into the bar and shows their answers. |
 | `assets/features.js` | Features: lights its panes as they come up the screen. |
 | `assets/clock.js` | Sets the clocks on the drawn devices to the visitor's time. |
-| `assets/install.js` | Install: once the box is ticked, points the download rows at the newest release's files. |
-| `assets/release.js` | What the release mirror's manifest says, as the addresses of a release's files by system. |
+| `assets/install.js` | Install: once the box is ticked, points the downloads at the newest desktop release's files. And passes a phone that scanned the second code on to Obtainium. |
+| `assets/release.js` | What the release mirror's manifest says: a release's version, and the addresses of its files. |
 | `assets/castle.js` | Fetches the drawing behind the page's last part when that part comes near. |
 | `assets/castle-*.txt` | Prague Castle drawn in characters: a wide drawing, and one for narrow screens. |
 | `assets/lang.js` | Loads a language and repaints the page. |
@@ -66,14 +66,17 @@ took only plain text for a drawing, it drew that source.)
 | `stripe/plan-*.jpg` | The pictures of Free, Core and Tinkerer in Stripe (same section). Not served by the site. |
 | `tools/serve.py` | The server above. |
 | `tools/check-i18n.mjs` | Holds the language files, the picker and the list in the head to each other. |
-| `tools/check-install.mjs` | Checks what the download rows are pointed at against a manifest, and against ones to refuse. |
+| `tools/check-install.mjs` | Checks the install part: the reading of a manifest, the page's download links, and its two codes. |
+| `tools/release.mjs` | Points the page's downloads at the newest releases. |
+| `tools/qr.mjs` | Draws the install part's QR codes into the page, each from its address. |
 | `tools/sums.mjs` | Asks the apps' own calculator for the answers to the finale's sums. |
 | `tools/app-icons.swift` | Writes the app icons, from the apps on a Mac. |
 | `tools/og.html`, `tools/banner.html`, `tools/plan.html` | The share image, the profile banner and the plans' pictures, as pages; `tools/picture.css` holds what they share. |
 | `tools/picture.swift` | Draws those pages into pictures. |
 | `tools/castle.mjs` | Draws a photograph in characters (the two castle drawings). |
 | `tools/dist.mjs` | The build: writes what a server has to serve into `dist/`, made small and named by what is in it. |
-| `package.json`, `bun.lock` | The build's one dependency, esbuild, and the version it is held to. |
+| `package.json`, `bun.lock` | What the tools depend on, and the versions they are held to: esbuild for the build, `qrcode-generator` for the codes. |
+| `.github/workflows/site.yml` | Builds the site on GitHub: `dev` for the preview, `main` for the release (below, "Publishing"). |
 
 ## What loads when
 
@@ -84,8 +87,8 @@ Everything else is sent for at the same moment, without being waited for:
 
 - `assets/unimo.css`, for the desk and the chapters. Until it is in, their scenes are held back (`.desk-scene`,
   `.seal-scene`, `.quiet-scene` and `.finale-scene` in the page's own styles) and their captions read as plain
-  text. The bar unimo is installed from is held back with them (`.install-stage`): that sheet places its aura
-  and keeps its downloads behind the checkbox.
+  text. What unimo is installed from is held back with them (`.install-stage`): that sheet places its aura
+  and keeps the downloads behind the checkbox.
 - The scripts. `unimo.js` and `lang.js` see to the first screen. The scripts of what lies further down (the
   roads, the memo that seals itself, the clocks) are fetched alongside and run once the first screen has been
   painted.
@@ -282,8 +285,16 @@ file, a person, each with its caption.
   the memo's own mark.
 - Files are the desktop app's: it finds files and folders by name, anywhere on the computer, from the second
   letter typed (`MIN_QUERY` in `desktop-app/src-tauri/src/search/files.rs`), and a row is the name with the
-  folder it lies in under it, home written as `~` (`ResultRow.tsx`, `files.rs`). The four folders are made up,
-  and their names stay English in every language, as the memo does. The caption claims what the app does and
+  folder it lies in under it, home written as `~` (`ResultRow.tsx`, `files.rs`). The four files are made up:
+  the drafts of a thesis, each more final than the one before (`Thesis final`, `Thesis final final`, `Thesis
+  final final v2`), and `REALLY final`, which lies two folders deeper, among the old ones. What is typed is
+  "final really". "final" finds all four, and from the "r" on only the last is left, as it would be in the
+  app: every word typed has to be in a name (`Pattern::parse_query`), and none of the other three has an r in
+  it. They stand in the app's order: where names match alike, the shallower and the shorter come first. The
+  last one's name and folder are short enough to stand on one line each in a phone's bar, beside the words
+  that say what Return will do: a longer row would reach down towards the caption. Under a file the app draws
+  the system's own picture for its kind, and this mark where the system has none (`FileIcon`). The names stay
+  English in every language, as the memo does. The caption claims what the app does and
   no more: a search by name, on the computer. It says nothing of the unimo folder, whose files are on every
   device: that is the desk's to say (below). And nothing of the switch the search waits behind in the app's
   settings (off until it is turned on, and on a Mac until the app may read the disk).
@@ -305,19 +316,36 @@ above the scene in `index.html` lists its steps.
   thinks and answers, and the caption above the bar says what holds while it thinks. Then the bar searches the
   web for the answer: pages first, and after a tap on the Images pill, pictures.
 - One count of steps runs through both. `data-from` on `.ask` is the first step of the second road.
-- After the clipboard comes a file, in two steps as the message and the clipboard have two: it is put in the
-  unimo folder on the laptop (a window of no system in particular, `.folder`), and then it is in the phone's
-  bar. The phone's bar is in the mode that lists files, with that mode's mark and hint
-  (`android-app`, `UnimoModeMenu.java`), and the row over it is drawn as the Android app draws a file: its
-  name, its size and age, and the badge "Drive" (`UnimoFileResult.java`). The row is the quiet phone's
-  (`.quiet-hit`), whose look the two share. The file's name stays English in every language.
+- After the message comes a file, in two steps as the message has two: it is put in the unimo folder on the
+  laptop, and then it is in the phone's bar. Only then come copy and paste, so that the pasted question is the
+  last thing before the agent is asked.
+- The folder is open in the visitor's own file manager: Finder on a Mac, GNOME's Files on Linux, Windows'
+  Explorer for everyone else (`.folder`, as `.is-finder`, `.is-files` or `.is-explorer`: the three windows are
+  in the markup, and the styles show one, by `data-os`). Each lists the folder as the desktop app has that
+  system list it (`desktop-app/src-tauri/src/drive/README.md`): Finder as "unimo" under the unimo ring in its
+  side list, Explorer as the account's name with "(unimo)" after it, Linux as the folder `~/unimo/<account>`.
+  The account in the scene is Arthur's. Ubuntu, where the script in the head knows it, gets its three window
+  buttons and its orange. What a window's other places and buttons say is not written out: they are bars, as
+  in the system's own bar, so nothing in a window needs translating. A window is drawn 48 units wide whatever
+  room it has (`--wide`), so that one unit is ten points of the real window and its measures can be held
+  against the real thing. The file's name stays English in every language.
+- The file is set down in the window a moment after the window opens, and stands chosen, as a file just
+  dropped does. Beside it is the system's own mark for a file on its way up (`.folder-state`): in Finder how
+  far it has got, in Explorer the two arrows of its Status column, which turn into the green tick when the
+  phone has the file at the next step. Files has no such mark.
+- On the phone the bar is then in the mode that lists files, with that mode's mark and hint (`android-app`,
+  `UnimoModeMenu.java`), and the row over it is drawn as the Android app draws a file: that same mark, the
+  file's name, its size and age, and the badge "Drive" (`UnimoFileResult.java`). The row is the quiet phone's
+  (`.quiet-hit`), whose look the two share. When the message is copied the phone is back at rest; the window
+  stays open on the laptop.
 - What the caption claims for files is what is so: a file put in the folder on a computer is listed on the
   phone, sealed on the device before it leaves (`drive-core/README.md`: AES-256-GCM, a key per file, names
   only in the encrypted index), and the folder is off until it is switched on (the desktop app's "Drive", in
   its settings, per computer). It claims nothing the other way: the phone lists, opens, keeps and deletes
-  files, and adds none. It is never called file sharing: nothing is shared with anyone else. And it names no
-  system: Windows and Linux builds have the folder, while a Mac build has it only once the release workflow
-  bundles the extension (`desktop-app/src-tauri/src/drive/README.md`), which it did not when this was written.
+  files, and adds none. It is never called file sharing: nothing is shared with anyone else. The caption names
+  no system. The picture does: a visitor on a Mac is shown Finder, and a Mac build has the folder only once
+  the release workflow bundles the extension (`desktop-app/src-tauri/src/drive/README.md`), which it did not
+  when this was written. Windows and Linux builds have it.
 - Both roads go at 55svh a step, which is the chapters' pace, so the page keeps one tempo from the bar to its
   end. A road's length is its steps times that (`.desk::after` and `.desk-stage::after` in `assets/unimo.css`;
   the first is shorter by the three tenths of a screen it starts before the stage is held). To add a step, add
@@ -671,44 +699,71 @@ Behind the words, Prague Castle drawn in characters, in soft grey:
 ## Install
 
 `#install`, the first part of the day: "Install unimo.", a line that says the seats are limited while it is a
-beta, and the bar. The bar's list is the download. This is the only place on the page a download is linked
-from, and the opening's button leads here.
+beta, a box to tick, and behind the box two parts, one for a computer and one for a phone. This is the only
+place on the page a download is linked from, and the opening's button leads here.
 
 - A visitor first ticks that they know it is a beta and use it at their own risk. That is a checkbox
-  (`.install-check`, not drawn) whose label is the list's first row, and the styles open the list on the tick
-  (`:checked ~`), so it works without scripts. Closed, the rows take no room and no key reaches them. The tick
-  is not remembered: a new visit asks again.
-- The rows are links. One is chosen at a time, as in the apps: the row of the visitor's own system (`data-os`,
-  from the script in the head), until the pointer or a key is on another. Only the chosen row says what it
-  will do. The rows keep one order for everyone, so that a key goes through them as the eye does: the order
-  of the line under the opening's button, Android first.
-- Where a row leads. In the markup, to the newest release's page on the forge (`…/releases/latest`), which
-  never goes stale and is all a visitor without scripts gets. Once the box is ticked, `assets/install.js` asks
-  the release mirror for its manifest (`https://signed-release.unimo.app/latest.json`, the one the desktop app
-  updates itself from; the project's `signed-release`) and points the rows at the files: Windows and Linux at
-  the very files the manifest names, a Mac at that version's disk image on the forge, because the mirror has
-  only the bundle an installed Mac app updates itself with. Nothing is asked for before the tick. `assets/release.js` takes only addresses on the mirror and a version that is one;
-  `node tools/check-install.mjs` checks that.
-- The mirror has to allow the page to read the manifest: `header /latest.json Access-Control-Allow-Origin "*"`
-  in `signed-release/etc/Caddyfile`. Until that is deployed the question fails, the console says so, and the
-  rows keep the release pages.
-- Android has two rows. The first opens Obtainium, which the Android releases are made for
-  (`android-app/.forgejo/workflows/release.yml`). Its address is `obtainium://app/` and, encoded, the app as
-  Obtainium keeps one: its id (the Android app's `applicationId`), the forge's address, and `overrideSource`,
-  which names the kind of source. Obtainium does not know a Forgejo of our own by its address, and
-  `obtainium://add/` with the bare address leaves the visitor to pick the source by hand. The fields are read
-  off Obtainium's own source (`App.fromJson`, which also wants `additionalSettings`; the Forgejo source is
-  the class `Codeberg`). It has not been tried on a phone: try the row before publishing. Without Obtainium on
-  the phone that row does nothing, so the row chosen for a visitor on Android is the second: it leads to the
-  release page that has the APK.
-- Under the list, as the bar's pills: Google Play, F-Droid and the App Store, dimmed, which unimo is not in.
-  A line under the bar says "Coming soon", for everyone, and under a pointer a pill says it too, in place of
-  its name (`data-soon`, drawn by the styles and marked as not to be read out, so a reader hears the words
-  once). They are names in the page's own lettering and not the stores' badges, which Apple and Google allow
-  only for an app that is in the store.
-- Behind the bar lies the opening's aura (`.aura`), at half strength until the tick. The part lies over the
-  one after it (`.made` has the lower `z-index`), so the light runs out over that part's empty head instead
-  of ending on a line.
+  (`.install-check`, not drawn) whose label is the sheet under the note, and the styles open the two parts on
+  the tick (`:checked ~`), so it works without scripts. Closed, the parts take no room and no key reaches
+  them. The tick is not remembered: a new visit asks again.
+- Every link is a file itself, never a page of releases. Which files, `tools/release.mjs` writes into the
+  page: the desktop app's from the release mirror's manifest (`https://signed-release.unimo.app/latest.json`,
+  the one the desktop app updates itself from; the project's `signed-release`), the Android app's from the
+  forge. The Windows setup and the AppImage are the mirror's own copies. The disk image, the `.deb` and the
+  `.rpm` are that version's files on the forge, because the mirror keeps only what an installed app updates
+  itself with. A link is marked with the file it leads to (`data-file`). Run the tool before publishing;
+  `node tools/check-install.mjs` then checks that the links agree with each other.
+- Once the box is ticked, `assets/install.js` asks the mirror for its manifest and points the desktop links
+  at the newest release, so a page published before a release still hands out that release. Nothing is asked
+  for before the tick. `assets/release.js` takes only addresses on the mirror and a version that is one. The
+  mirror has to allow the page to read the manifest: `header /latest.json Access-Control-Allow-Origin "*"` in
+  `signed-release/etc/Caddyfile`. Until that is deployed the question fails, the console says so, and the
+  links stay as the tool wrote them. The Android link is the tool's alone: the mirror keeps no Android
+  releases.
+- **A computer.** The script in the head names the visitor's system (`data-os`). Where it has, that system's
+  file is the one button ("Download for Mac"), beside it stands what kind of file that is, and the other
+  files wait in a menu under "Other downloads": for a visitor on Linux the `.deb` and the `.rpm`, and for
+  everyone the other systems. Where no system is named (a phone, or no scripts) there is no button, and the
+  list of all five files stands open in the part. It is one list: a `popover` that the styles lay out in the
+  page where no system is named, as the page's own menu is on a wide screen. The menu hangs from its button
+  by CSS anchor positioning; a browser without that shows it in the middle of the screen.
+- **A phone.** unimo for Android is installed with Obtainium, and the part says in a few words what that is:
+  a free, open-source app that gets apps from their makers and keeps them up to date. Then two steps. On a
+  computer each step is a QR code to scan with the phone, and under each code stands the address it leads
+  to, so a visitor sees where a code goes before pointing a camera at it. On an Android phone there are no
+  codes, and each step is a row to press.
+  - The first step leads to Obtainium's own site.
+  - The second hands Obtainium unimo: `obtainium://app/` and, encoded, the app as Obtainium keeps one: its id
+    (the Android app's `applicationId`), the forge's address, and `overrideSource`, which names the kind of
+    source. Obtainium does not know a Forgejo of our own by its address, and `obtainium://add/` with the bare
+    address leaves the visitor to pick the source by hand. The fields are read off Obtainium's own source
+    (`App.fromJson`, which also wants `additionalSettings`; the Forgejo source is the class `Codeberg`).
+    Obtainium shows what it is about to add and asks first. It has not been tried on a phone: try it before
+    publishing.
+  - Not every camera opens an address that begins `obtainium://`, so the second code leads to this page
+    instead, as `https://unimo.app/#obtainium`: the page's own address (its `canonical`) and a name of its own
+    for the top of this part. `assets/install.js` receives a phone that arrives so. The box was ticked on the
+    computer that showed the code, so it is ticked for the phone, and on Android the phone is passed on to
+    Obtainium at once. Where Obtainium is not on the phone nothing happens, and the two steps stand open on
+    its screen. Without scripts the phone lands on this part like anyone else. On a system other than Android
+    nothing is passed on: there a browser answers an address it cannot open with an error of its own.
+  - Under the steps is the APK itself, for a phone without Obtainium.
+- The codes are drawn into the page by `tools/qr.mjs`, each from the address in its `data-qr`: change the
+  address, run the tool. The check draws them again and compares, and holds the second code to the page's
+  `canonical`. Their look is the page's: rings for the three corner marks, round-cornered squares for the
+  rest. Both were read back by a decoder (the browser's `BarcodeDetector`) at 80 to 333 pixels across.
+- Last in the phone's part are the stores unimo is not in: Google Play, F-Droid and the App Store, dimmed,
+  after the words "Coming soon"; under a pointer a name says it too, in place of itself (`data-soon`, drawn
+  by the styles and marked as not to be read out, so a reader hears the words once). They are names in the
+  page's own lettering and not the stores' badges, which Apple and Google allow only for an app that is in
+  the store.
+- The box and the two parts are sheets of the bar's glass (`.glass` in the page's own styles, which the bar's
+  frame is made of too). Behind them lies the opening's aura (`.aura`), at half strength until the tick, when
+  it also moves down behind the parts as they open. The part lies over the one after it (`.made` has the
+  lower `z-index`), so the light runs out over that part's empty head instead of ending on a line.
+- With room for it (52rem), a part is laid out across: a computer's words to the left and its button to the
+  right, a phone's words to the left and its steps to the right. On an Android phone the phone's part is the
+  first of the two.
 
 ## The foot
 
@@ -730,9 +785,12 @@ The files run as they are (above, "Look at it"). What a server has to serve is b
 which is not kept in git:
 
 ```bash
-bun install      # once: esbuild, the build's one dependency
+bun install      # once: the tools' two dependencies (esbuild makes the files small)
 bun run build    # which runs: node tools/dist.mjs
 ```
+
+Before a build that is to be published, point the downloads at the newest releases: `node tools/release.mjs`
+(above, "Install").
 
 The build (`tools/dist.mjs`) starts at the page and follows the names: every file the page names is published,
 and every file those name. A file nothing leads to, like those of the page before the rebuild, stays behind.
@@ -751,9 +809,12 @@ On the way:
 - **What stands at the site's root keeps its name**: the page, the icons and the manifest, which browsers ask
   for by those names.
 
-The build finds a name by how it is written: in quotes or in a sheet's `url(…)`, from the site's root
-(`/assets/…`) or, in a script, from beside the script (`./…`). A name that ends at a folder's slash, as the
-languages' does, takes the whole folder. The build fails, and leaves `dist/` as it was:
+The build finds a name by how it is written: in quotes or in a sheet's `url(…)`, beginning beside the file
+that names it (`./assets/…` in the page, `./road.js` in a script). Every name on the site is written so, and
+none from the site's root (`/assets/…`): the site then runs from a folder as well as from the root of a
+domain, and GitHub's pages serve it from the folder `/web.unimo/`. Only the share picture's address is whole
+(`https://unimo.app/assets/og.jpg`), because the services that fetch it want it so. A name that ends at a
+folder's slash, as the languages' does, takes the whole folder. The build fails, and leaves `dist/` as it was:
 
 - if a named file is not there;
 - if files that carry a hash name each other in a circle;
@@ -761,7 +822,8 @@ languages' does, takes the whole folder. The build fails, and leaves `dist/` as 
 - if what would be published still names a file in a way the build did not read: two addresses in one
   `srcset`, a name without quotes, one with nothing in front (`url(apps/x.png)`), one with `?…` or `#…` behind,
   one put together from parts while the page runs. Such a name works unbuilt and would lead nowhere built, so
-  it is refused rather than published.
+  it is refused rather than published. So is a name from the site's root (`/assets/x.png`, `/favicon.ico`),
+  which leads nowhere once the site is served from a folder.
 
 To look at what was built: `python3 tools/serve.py 5175 dist`. The build moves and restyles nothing: compared
 in a browser, element by element along the whole page, the built page stood and was styled as the unbuilt one,
@@ -821,8 +883,26 @@ www.unimo.app {
   Docker, the folder is one more volume of its service (`/srv/unimo.app:/srv/unimo.app:ro`).
 - This configuration has not been run: there was no Caddy on the machine it was written on. `caddy validate`
   says whether it reads.
-- `CNAME` at the site's root is from the host the site was published on before, which read the name from it.
-  Caddy has no use for it, and it is not copied.
+
+### On GitHub
+
+`.github/workflows/site.yml` builds the site on every push to `dev` and to `main`: it installs the tools by
+the lockfile, runs `tools/check-install.mjs`, and builds.
+
+- **`dev` is the preview.** What it builds is deployed to GitHub Pages, at
+  <https://thinking-tools.github.io/web.unimo/>, and nothing else is served there.
+- **`main` is the public release**, which another script makes. Its build is kept with the workflow's run, as
+  the artifact `dist`.
+
+Two things are set in the repository for this, once, under Settings:
+
+- Pages, "Build and deployment", Source: **GitHub Actions**. Until then Pages serves a branch's files as they
+  are, unbuilt.
+- Environments, `github-pages`, "Deployment branches and tags": allow `dev`, and take `main` out. Otherwise
+  GitHub lets only the default branch deploy there, and the preview's job is refused.
+
+The page's `canonical`, the share picture's address and the second code of the install part all say
+`https://unimo.app/`. On the preview they point at the public site, not at the preview.
 
 ## Colours and icons
 
