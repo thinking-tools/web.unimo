@@ -730,19 +730,22 @@ The menu and the foot lead here.
 - **Nothing is bought on the page.** A plan is chosen in the app (the desktop app's Account window, which has
   the gateway open Stripe's checkout, and Stripe's portal for changing or stopping), so the plans have no
   buttons, and the part where unimo is installed comes next.
-- **The numbers** are the owner's decision of 2 December 2026: the monthly prices and the allowances of
-  `unimo/go-to-market.md` (section 0.3), with the space the gateway gives each plan. A plan is paid by the
-  month and no other way: the same day the owner dropped that table's yearly prices, and the gateway's plans
-  by the week.
+- **The numbers** are the owner's decisions of 2 December 2026. The monthly prices and the paid plans'
+  searches and answers are those of `unimo/go-to-market.md` (section 0.3). A plan is paid by the month and no
+  other way: the owner dropped that table's yearly prices, and the gateway's plans by the week. Free is for
+  trying unimo, in the owner's words "a one time used 50 searches and 50 ai requests ... to try/test": its
+  searches and answers are given once and no daily ones follow, and it applies to accounts that already
+  exist too. The clipboard's length and the space are the owner's figures of the same day.
 
   | | Free | Core | Tinkerer |
   |---|---|---|---|
   | Price | EUR 0 | EUR 4.90 a month | EUR 14.90 a month |
-  | Web searches | 200, then 5 a day | 300 a month | 1,000 a month |
+  | Web searches | 50 in total | 300 a month | 1,000 a month |
   | AI answers | 50 in total | 500 a month | 2,000 a month |
-  | Expert answers | none | none | 150 a month |
-  | Space | 1 GB | 20 GB | 100 GB |
-  | A free seat | needed | not needed | not needed |
+  | Space | 500 MB | 50 GB | 100 GB |
+  | Clipboard items kept | the last 5 | the last 20 | the last 50 |
+  | Support | community | community | dedicated |
+  | A free seat | needed, and limited | not needed: "Available now" | not needed: "Available now" |
 
 - **What has to be so before this is published.** On 2 December 2026 only the Free column was what a visitor
   would get. Each of these has to be so first:
@@ -751,11 +754,15 @@ The menu and the foot lead here.
     plan, "test_lite", at EUR 2.00 a month. Its portal lets a customer switch between the two plans, and
     ends a cancelled plan at the end of the paid period: the gateway opens the portal as Stripe is set up,
     and follows what Stripe reports.
-  - **The gateway** that is deployed holds accounts to the table (`gateway/src/quota/gate.ts`, `LIMITS`). The
-    limits were changed to it that day and not yet released; before, Core had 1,500 searches a month and
-    Tinkerer 5,000, and plans were also sold by the week.
-  - **An expert answer can be asked for.** The gateway gives the expert model only to a request that asks
-    for it (`gateway/src/llm/handler.ts`), and neither app asks: Tinkerer's 150 could not be used.
+  - **The gateway** that is deployed holds accounts to the table (`gateway/src/quota/gate.ts`, `LIMITS`).
+    That day its working tree was changed to the table, with no plans by the week, and none of it was
+    released: the gateway that ran still gave Free 200 searches, then 5 a day, and 1 GB, and Core 20 GB.
+  - **The clipboard is as long as the plan says.** Both apps keep five items whatever the plan
+    (`desktop-app/src/clipboard.ts` and Android's `UnimoClipboardRecords`, `MAX_CLIPS`).
+  - **Support is what the page calls it.** "Community support" and "Dedicated support" are the owner's
+    words ("community support to free and core and dedicated support for tinkerer"). The page says neither
+    where the community is nor what a Tinkerer account can count on; the small print should, once the owner
+    has said.
   - **The apps downloaded here do what this part says.** The desktop release linked then (v0.0.21) had no
     plan in its Account window and no offer of the browser. The Android app has no screen to choose a plan
     on, and says nothing when a search is refused for a spent allowance or a missing seat.
@@ -763,15 +770,19 @@ The menu and the foot lead here.
   - **The number of free seats** stands on the page with its sum (`unimo/go-to-market.md`, 2.7). The page
     says only that they are limited.
 - **Where the sentences come from.** "In every plan" makes claims the page already makes (the Features part,
-  the desk, the FAQ), shortened, and one of its own: that devices are not limited, which is so because the
-  gateway caps none. "Encrypted" and "Only your devices can read it" are said of what is synced, as in
+  the desk, the FAQ), shortened, and two of its own. One is that devices are not limited, which is so because
+  the gateway caps none. The other is the whole list of what is synced, which the owner asked for: it is the
+  apps' collections under the names a visitor knows (`contacts`, `notes`, `clipboard`, `notifications`,
+  `drive`, `web_history`, `picks` for the search index, `ai_collection`, `agent_facts` for what the AI was
+  allowed to keep, `settings`); the device list and the apps' icons are synced too and are not named. "Encrypted" and "Only your devices can read it" are said of what is synced, as in
   Features: searches and questions pass through unimo's server in the clear. Under a paid plan's price: it
   renews until it is stopped, because it is a Stripe subscription (`gateway/src/payments/service.ts`, the
   checkout's `mode: 'subscription'`). Of the small print:
   - a plan that is stopped runs to the end of the paid period (Stripe's portal; the gateway keeps
     `cancelAtPeriodEnd`);
   - a plan that has ended leaves a Free account whose use so far counts, because the gateway counts every
-    request into a total that never ends and Free's limits are on that total (`gate.ts`, `quota/index.ts`);
+    request into a total that never ends and Free's limits are on that total (`gate.ts`, `quota/index.ts`):
+    whoever has paid for a month will as a rule have no free searches or answers left;
     the account is in the line for a free seat again, by the day it signed up (`users/seats.ts`);
   - nothing carries over in a paid plan because the gateway counts each billing period anew (`gate.ts`);
   - one question can use several AI answers because the gateway counts each request to the model
@@ -784,7 +795,12 @@ The menu and the foot lead here.
     is deleted (`gate.ts`, `storageRoom`), and the desktop app says that such changes stay on the device;
   - an account without a seat gets no web search, no AI and no second device, and a paying account never
     waits (`gate.ts`, `WAITING`; the gateway's `SEAT_REQUIRED`).
-- **The words.** The app's own names are kept: Web searches, AI answers, Expert answers, Space (`plan.ts`).
+- **The words.** They sell by saying what a person gets, never by what they lack, which is the owner's wish
+  ("sell a little bit better"): a paid plan is "Available now", not "No waiting for a seat"; a plan has no
+  line for what it has none of; Free is "To try it". Expert answers are not on the page at all, at the
+  owner's word ("remove the expert answers row in all"): the gateway still counts 150 a month for Tinkerer
+  (`gate.ts`), and no app asks for one. The app's own names are kept: Web searches, AI answers, Space
+  (`plan.ts`).
   The plans' names stay as they are in every language, and so does "Account", which is what the app's screen
   is called. A price is text in the language files, written as that language writes money and numbers
   (`4,90 €`, `1.000`, `1 Go`). A language whose word for a seat is also its word for room calls the space

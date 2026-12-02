@@ -3540,7 +3540,7 @@
   position: relative;
   display: grid;
   grid-template-rows: subgrid;
-  grid-row: span 9; /* the mark, the name, the price, its terms, and five lines */
+  grid-row: span 10; /* the mark, the name, the price, its terms, and six lines */
 }
 
 .plan + .plan {
@@ -3636,7 +3636,7 @@
 
 /* what a plan brings: a line for each kind of thing, in one order in all three */
 .plan-gets {
-  grid-row: 5 / span 5; /* by count: where the rows are not shared, the last line is not where it is here */
+  grid-row: 5 / span 6; /* by count: where the rows are not shared, the last line is not where it is here */
   display: grid;
   grid-template-rows: subgrid;
   margin: 1.25rem 0 0;

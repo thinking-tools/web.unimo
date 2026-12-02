@@ -2108,7 +2108,7 @@ h1 span {
     <dl class="questions">
       <div>
         <dt data-i18n="faq.cost.q">What does it cost?</dt>
-        <dd data-i18n="faq.cost.a">Nothing to start. Everything that happens on your devices is free and has no limit: apps, contacts, memos, the calculator, the clipboard. Web searches and AI answers cost us money each time, so the free plan includes some and the paid plans more. No ads, no data sales.</dd>
+        <dd data-i18n="faq.cost.a">Nothing to start. What happens on your devices is free: apps, contacts, memos, the calculator, the clipboard. Web searches and AI answers cost us money each time, so the free plan has some to try and the paid plans more. No ads, no data sales.</dd>
       </div>
       <div>
         <dt data-i18n="faq.devices.q">Which devices does it run on?</dt>
@@ -2152,7 +2152,7 @@ h1 span {
        the rows of a table. -->
   <section class="pricing" id="pricing" aria-labelledby="pricing-title">
     <h2 id="pricing-title" data-i18n="price.h">What it costs.</h2>
-    <p class="pricing-note" data-i18n="price.p">What happens on your devices is free and has no limit. Web searches and AI answers cost us money each time, so a plan is how many of them you get.</p>
+    <p class="pricing-note" data-i18n="price.p">Everything the bar does on your devices is free. Web searches and AI answers cost us money each time: a plan gives you more of them, more space and a longer clipboard.</p>
     <div class="plans">
       <article class="plan" data-plan="free">
         <div class="aura" aria-hidden="true"></div>
@@ -2160,13 +2160,14 @@ h1 span {
           <span class="mark" aria-hidden="true"></span>
           <h3>Free</h3>
           <p class="plan-price" data-i18n="price.free.cost"><b>€0</b></p>
-          <p class="plan-term" data-i18n="price.free.term">No card needed.</p>
+          <p class="plan-term" data-i18n="price.free.term">To try it. No card needed.</p>
           <ul class="plan-gets">
-            <li data-i18n="price.free.search"><b>200</b> web searches, then <b>5</b> a day</li>
+            <li data-i18n="price.free.search"><b>50</b> web searches in total</li>
             <li data-i18n="price.free.ai"><b>50</b> AI answers in total</li>
-            <li data-i18n="price.expert.none">No expert answers</li>
-            <li data-i18n="price.free.space"><b>1 GB</b> of space</li>
-            <li data-i18n="price.free.seat">Needs a free seat. They are limited.</li>
+            <li data-i18n="price.free.space"><b>500 MB</b> of space</li>
+            <li data-i18n="price.free.clips">Your last <b>5</b> clipboard items</li>
+            <li data-i18n="price.support.community">Community support</li>
+            <li data-i18n="price.free.seat">Free seats are limited</li>
           </ul>
         </div>
       </article>
@@ -2180,9 +2181,10 @@ h1 span {
           <ul class="plan-gets">
             <li data-i18n="price.core.search"><b>300</b> web searches a month</li>
             <li data-i18n="price.core.ai"><b>500</b> AI answers a month</li>
-            <li data-i18n="price.expert.none">No expert answers</li>
-            <li data-i18n="price.core.space"><b>20 GB</b> of space</li>
-            <li data-i18n="price.paid.seat">No waiting for a seat</li>
+            <li data-i18n="price.core.space"><b>50 GB</b> of space</li>
+            <li data-i18n="price.core.clips">Your last <b>20</b> clipboard items</li>
+            <li data-i18n="price.support.community">Community support</li>
+            <li data-i18n="price.paid.seat"><b>Available now</b></li>
           </ul>
         </div>
       </article>
@@ -2196,9 +2198,10 @@ h1 span {
           <ul class="plan-gets">
             <li data-i18n="price.tink.search"><b>1,000</b> web searches a month</li>
             <li data-i18n="price.tink.ai"><b>2,000</b> AI answers a month</li>
-            <li data-i18n="price.tink.expert"><b>150</b> expert answers a month</li>
             <li data-i18n="price.tink.space"><b>100 GB</b> of space</li>
-            <li data-i18n="price.paid.seat">No waiting for a seat</li>
+            <li data-i18n="price.tink.clips">Your last <b>50</b> clipboard items</li>
+            <li data-i18n="price.support.dedicated"><b>Dedicated support</b></li>
+            <li data-i18n="price.paid.seat"><b>Available now</b></li>
           </ul>
         </div>
       </article>
@@ -2207,7 +2210,7 @@ h1 span {
       <h3 data-i18n="price.all.h">In every plan</h3>
       <ul class="facts">
         <li><b data-i18n="price.all.1.k">On each device</b><span data-i18n="price.all.1.d">Apps, contacts, memos and a calculator in one bar.</span></li>
-        <li><b data-i18n="price.all.2.k">Between your devices</b><span data-i18n="price.all.2.d">Clipboard, notifications, contacts, memos and settings. No limit on devices.</span></li>
+        <li><b data-i18n="price.all.2.k">Between your devices</b><span data-i18n="price.all.2.d">Contacts, memos, clipboard, notifications, files, web history, your search index, AI chats, the facts you let the AI keep, and settings. No limit on devices.</span></li>
         <li><b data-i18n="price.all.3.k">Your files</b><span data-i18n="price.all.3.d">What you put in the unimo folder on your computer is on your phone too, as far as your space goes.</span></li>
         <li><b data-i18n="price.all.4.k">Sealed</b><span data-i18n="price.all.4.d">What you sync is encrypted on your device before it leaves, with post-quantum keys. Only your devices can read it.</span></li>
         <li><b data-i18n="price.all.5.k">Backed up</b><span data-i18n="price.all.5.d">Every change is written to three places in Europe. One recovery key brings it all back.</span></li>
@@ -2218,13 +2221,12 @@ h1 span {
       <li data-i18n="price.fine.1">Prices include VAT.</li>
       <li data-i18n="price.fine.2">You pick a plan in the app, under Account, and pay on Stripe’s page.</li>
       <li data-i18n="price.fine.3">You change or stop a plan in the same place. A plan you stop runs to the end of what you paid for.</li>
-      <li data-i18n="price.fine.4">When a plan ends, the account is Free again. What it used while you paid counts toward Free’s 200 searches and 50 answers, and it may have to wait for a free seat.</li>
+      <li data-i18n="price.fine.4">When a plan ends, the account is Free again. What it used while you paid counts toward Free’s 50 searches and 50 answers, and it may have to wait for a free seat.</li>
       <li data-i18n="price.fine.5">In a paid plan, searches and answers you did not use do not carry over to the next month.</li>
       <li data-i18n="price.fine.6">A question the AI looks up on the web uses at least one web search and two AI answers.</li>
       <li data-i18n="price.fine.7">When web searches run out, the bar offers the same search in your browser.</li>
-      <li data-i18n="price.fine.8">An expert answer comes from the strongest model we run, for the harder questions.</li>
-      <li data-i18n="price.fine.9">Space is the room your sealed copies take on our servers: everything you sync, and for 30 days its earlier versions. When it is full, nothing is deleted: what no longer fits stays on your device until there is room.</li>
-      <li data-i18n="price.fine.10">Free seats are the free accounts we can afford. An account without one waits: no web search, no AI, no second device. A paid plan does not wait.</li>
+      <li data-i18n="price.fine.8">Space is the room your sealed copies take on our servers: everything you sync, and for 30 days its earlier versions. When it is full, nothing is deleted: what no longer fits stays on your device until there is room.</li>
+      <li data-i18n="price.fine.9">Free seats are the free accounts we can afford. An account without one waits: no web search, no AI, no second device. A paid plan does not wait.</li>
     </ul>
   </section>
 
