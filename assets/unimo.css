@@ -3507,11 +3507,12 @@
 
 /* ── pricing ────────────────────────────────────────────── */
 
-/* What it costs: the first part of the day. Three plans side by side, or one under another on a phone; then
-   what every plan has; then the small print. The plans and that list are sheets of the bar's glass (.glass,
-   index.html). Behind each plan lies the opening's aura (.aura, index.html), as wide and as bright as what
-   the plan brings in from the web and AI: a little for Free, more for Core, the most for Tinkerer. */
+/* What it costs: the first part of the day. Four plans side by side, two and two on a tablet, or one under
+   another on a phone; then what every plan has; then the small print. The plans and that list are sheets of
+   the bar's glass (.glass, index.html). Behind each plan lies the opening's aura (.aura, index.html), as wide
+   and as bright as what the plan brings in from the web and AI: a little for Free, the most for Power-user. */
 .pricing {
+  --wide: 76rem; /* the four plans, and under them what they all have and the small print, edge to edge */
   overflow-x: clip; /* an aura is wider than its plan, and on a phone than the screen */
   padding-top: clamp(4rem, 18 * var(--svh), 10rem);
   text-align: center;
@@ -3524,14 +3525,14 @@
   padding-inline: var(--edge-start) var(--edge-end);
 }
 
-/* The plans. A plan's parts take rows the three share (subgrid), so that a line of one plan stands level with
-   the same line of the next and they read across as a table does. */
+/* The plans. A plan's parts take rows the plans beside it share (subgrid), so that a line of one plan stands
+   level with the same line of the next and they read across as a table does. */
 .plans {
   position: relative;
   z-index: 0; /* the auras lie behind the sheets, and in front of the page */
   display: grid;
   gap: 0 1rem;
-  width: min(100%, 64rem);
+  width: min(100%, var(--wide));
   margin: var(--gap-bar) auto 0;
   padding-inline: var(--edge-start) var(--edge-end);
 }
@@ -3548,16 +3549,21 @@
 }
 
 .plan[data-plan='free'] {
-  --light: 0.35;
+  --light: 0.3;
   --reach: 75%;
 }
 
 .plan[data-plan='core'] {
-  --light: 0.7;
-  --reach: 135%;
+  --light: 0.55;
+  --reach: 120%;
 }
 
 .plan[data-plan='tinkerer'] {
+  --light: 0.8;
+  --reach: 160%;
+}
+
+.plan[data-plan='power'] {
   --light: 1;
   --reach: 200%;
 }
@@ -3588,6 +3594,29 @@
 
 .plan .mark {
   width: 2.25rem;
+}
+
+/* The plan we recommend: a badge at the end of the mark's row, and a line round its sheet. Both share the
+   first row, so the badge takes no row of its own. */
+.plan .mark,
+.plan-pick {
+  grid-area: 1 / 1;
+}
+
+.plan-pick {
+  justify-self: end;
+  align-self: center;
+  padding: 0.25rem 0.625rem;
+  border-radius: 999px;
+  background: var(--foreground);
+  color: #ffffff; /* the part is light whatever the visitor's theme */
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.plan:has(.plan-pick) .plan-sheet {
+  outline: 1.5px solid var(--foreground);
 }
 
 .plan h3,
@@ -3634,7 +3663,7 @@
   line-height: 1.4;
 }
 
-/* what a plan brings: a line for each kind of thing, in one order in all three */
+/* what a plan brings: a line for each kind of thing, in one order in all four */
 .plan-gets {
   grid-row: 5 / span 6; /* by count: where the rows are not shared, the last line is not where it is here */
   display: grid;
@@ -3659,18 +3688,19 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* What every plan has: the Features' own list of facts (.facts), in as many columns as there is room for. */
+/* What every plan has: the Features' own list of facts (.facts), in as many columns as there is room for, and
+   no more than three, so that the six fill their rows. */
 .pricing-all {
-  /* as wide as the three plans and where they stand: its edges are theirs */
-  margin: 1rem max(var(--edge-end), (100% - 64rem) / 2 + var(--edge-end)) 0
-    max(var(--edge-start), (100% - 64rem) / 2 + var(--edge-start));
+  /* as wide as the plans and where they stand: its edges are theirs */
+  margin: 1rem max(var(--edge-end), (100% - var(--wide)) / 2 + var(--edge-end)) 0
+    max(var(--edge-start), (100% - var(--wide)) / 2 + var(--edge-start));
   padding: 1.5rem 1.25rem;
   border-radius: 1.5rem;
   text-align: start;
 }
 
 .pricing-all .facts {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(16rem, (100% - 4rem) / 3)), 1fr));
   gap: 1.25rem 2rem;
   margin-top: 1.25rem;
 }
@@ -3679,7 +3709,7 @@
 .pricing-fine {
   columns: 2 22rem;
   column-gap: 2.5rem;
-  width: min(100%, 64rem);
+  width: min(100%, var(--wide));
   margin: 2rem auto 0;
   padding: 0 calc(var(--edge-end) + 1.25rem) 0 calc(var(--edge-start) + 1.25rem);
   color: var(--quiet);
@@ -3697,10 +3727,10 @@
 
 @media (width >= 48rem) {
   .plans {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .plan + .plan {
+  .plan:nth-child(2) {
     margin-top: 0;
   }
 
@@ -3718,6 +3748,16 @@
 
   .pricing-fine {
     padding-inline: calc(var(--edge-start) + 1.5rem) calc(var(--edge-end) + 1.5rem);
+  }
+}
+
+@media (width >= 64rem) {
+  .plans {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .plan + .plan {
+    margin-top: 0;
   }
 }
 

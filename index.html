@@ -1156,7 +1156,7 @@ h1 span {
    /assets/unimo.css, which arrives after the first paint. Until it has, they are held back and their captions
    read as plain text. So is what unimo is installed from: it is that sheet which places its aura and keeps
    the downloads behind the checkbox. And so is the light behind each plan, which that sheet places too:
-   until it has, the three would lie at the top of the page, behind the opening. */
+   until it has, the four would lie at the top of the page, behind the opening. */
 .desk-scene,
 .seal-scene,
 .quiet-scene,
@@ -2142,17 +2142,17 @@ h1 span {
   <div class="dawn"></div>
   </div>
 
-  <!-- What it costs: the first part of the day. Three plans, what every plan has, and the small print. Every
+  <!-- What it costs: the first part of the day. Four plans, what every plan has, and the small print. Every
        number here is one the gateway holds an account to (gateway, src/quota/gate.ts) and every price one
        Stripe charges: the README's "Pricing" says which, and what has to be so before this is published. A
        plan is not bought here: it is chosen in the app, so the plans have no buttons, and the part where unimo
        is installed comes next. Each plan wears the same mark, for every plan has the whole product; the light
        behind a plan is as large as what it brings in from the web and AI (the plans' pictures in Stripe say
-       the same, tools/plan.html). A plan's lines stand in one order, so that across the three they read as
-       the rows of a table. -->
+       the same, tools/plan.html). A plan's lines stand in one order, so that across the four they read as
+       the rows of a table. The plan we recommend wears a badge (.plan-pick). -->
   <section class="pricing" id="pricing" aria-labelledby="pricing-title">
     <h2 id="pricing-title" data-i18n="price.h">What it costs.</h2>
-    <p class="pricing-note" data-i18n="price.p">Everything the bar does on your devices is free. Web searches and AI answers cost us money each time: a plan gives you more of them, more space and a longer clipboard.</p>
+    <p class="pricing-note" data-i18n="price.p">Everything the bar does on your devices is free. Web searches and AI answers cost us money each time: a plan gives you more of them, room for your files and a longer clipboard.</p>
     <div class="plans">
       <article class="plan" data-plan="free">
         <div class="aura" aria-hidden="true"></div>
@@ -2176,12 +2176,12 @@ h1 span {
         <div class="plan-sheet glass">
           <span class="mark" aria-hidden="true"></span>
           <h3>Core</h3>
-          <p class="plan-price" data-i18n="price.core.month"><b>€4.90</b> a month</p>
+          <p class="plan-price" data-i18n="price.core.month"><b>€6.99</b> a month</p>
           <p class="plan-term" data-i18n="price.paid.term">Renews until you stop it.</p>
           <ul class="plan-gets">
             <li data-i18n="price.core.search"><b>300</b> web searches a month</li>
-            <li data-i18n="price.core.ai"><b>500</b> AI answers a month</li>
-            <li data-i18n="price.core.space"><b>50 GB</b> of space</li>
+            <li data-i18n="price.core.ai"><b>300</b> AI answers a month</li>
+            <li data-i18n="price.core.space"><b>20 GB</b> of space, files included</li>
             <li data-i18n="price.core.clips">Your last <b>20</b> clipboard items</li>
             <li data-i18n="price.support.community">Community support</li>
             <li data-i18n="price.paid.seat"><b>Available now</b></li>
@@ -2192,14 +2192,32 @@ h1 span {
         <div class="aura" aria-hidden="true"></div>
         <div class="plan-sheet glass">
           <span class="mark" aria-hidden="true"></span>
+          <span class="plan-pick" data-i18n="price.pick">Recommended</span>
           <h3>Tinkerer</h3>
-          <p class="plan-price" data-i18n="price.tink.month"><b>€14.90</b> a month</p>
+          <p class="plan-price" data-i18n="price.tink.month"><b>€13.99</b> a month</p>
           <p class="plan-term" data-i18n="price.paid.term">Renews until you stop it.</p>
           <ul class="plan-gets">
             <li data-i18n="price.tink.search"><b>1,000</b> web searches a month</li>
-            <li data-i18n="price.tink.ai"><b>2,000</b> AI answers a month</li>
-            <li data-i18n="price.tink.space"><b>100 GB</b> of space</li>
+            <li data-i18n="price.tink.ai"><b>1,000</b> AI answers a month</li>
+            <li data-i18n="price.tink.space"><b>200 GB</b> of space, files included</li>
             <li data-i18n="price.tink.clips">Your last <b>50</b> clipboard items</li>
+            <li data-i18n="price.support.dedicated"><b>Dedicated support</b></li>
+            <li data-i18n="price.paid.seat"><b>Available now</b></li>
+          </ul>
+        </div>
+      </article>
+      <article class="plan" data-plan="power">
+        <div class="aura" aria-hidden="true"></div>
+        <div class="plan-sheet glass">
+          <span class="mark" aria-hidden="true"></span>
+          <h3>Power-user</h3>
+          <p class="plan-price" data-i18n="price.power.month"><b>€34.99</b> a month</p>
+          <p class="plan-term" data-i18n="price.paid.term">Renews until you stop it.</p>
+          <ul class="plan-gets">
+            <li data-i18n="price.power.search"><b>1,000</b> web searches a month</li>
+            <li data-i18n="price.power.ai"><b>2,000</b> AI answers a month</li>
+            <li data-i18n="price.power.space"><b>1 TB</b> of space, files included</li>
+            <li data-i18n="price.power.clips">Your last <b>100</b> clipboard items</li>
             <li data-i18n="price.support.dedicated"><b>Dedicated support</b></li>
             <li data-i18n="price.paid.seat"><b>Available now</b></li>
           </ul>
@@ -2210,10 +2228,10 @@ h1 span {
       <h3 data-i18n="price.all.h">In every plan</h3>
       <ul class="facts">
         <li><b data-i18n="price.all.1.k">On each device</b><span data-i18n="price.all.1.d">Apps, contacts, memos and a calculator in one bar.</span></li>
-        <li><b data-i18n="price.all.2.k">Between your devices</b><span data-i18n="price.all.2.d">Contacts, memos, clipboard, notifications, files, web history, your search index, AI chats, the facts you let the AI keep, and settings. No limit on devices.</span></li>
-        <li><b data-i18n="price.all.3.k">Your files</b><span data-i18n="price.all.3.d">What you put in the unimo folder on your computer is on your phone too, as far as your space goes.</span></li>
+        <li><b data-i18n="price.all.2.k">Between your devices</b><span data-i18n="price.all.2.d">Contacts, memos, clipboard, notifications, web history, your search index, AI chats, the facts you let the AI keep, and settings. No limit on devices.</span></li>
         <li><b data-i18n="price.all.4.k">Sealed</b><span data-i18n="price.all.4.d">What you sync is encrypted on your device before it leaves, with post-quantum keys. Only your devices can read it.</span></li>
         <li><b data-i18n="price.all.5.k">Backed up</b><span data-i18n="price.all.5.d">Every change is written to three places in Europe. One recovery key brings it all back.</span></li>
+        <li><b data-i18n="price.all.open.k">Open</b><span data-i18n="price.all.open.d">The code is public: anyone can check what unimo does, or run the server.</span></li>
         <li><b data-i18n="price.all.6.k">Left alone</b><span data-i18n="price.all.6.d">No ads, no trackers, no data sold.</span></li>
       </ul>
     </div>
@@ -2225,6 +2243,7 @@ h1 span {
       <li data-i18n="price.fine.5">In a paid plan, searches and answers you did not use do not carry over to the next month.</li>
       <li data-i18n="price.fine.6">A question the AI looks up on the web uses at least one web search and two AI answers.</li>
       <li data-i18n="price.fine.7">When web searches run out, the bar offers the same search in your browser.</li>
+      <li data-i18n="price.fine.files">Files come with the paid plans: what you put in the unimo folder on your computer is on your phone too, as far as your space goes.</li>
       <li data-i18n="price.fine.8">Space is the room your sealed copies take on our servers: everything you sync, and for 30 days its earlier versions. When it is full, nothing is deleted: what no longer fits stays on your device until there is room.</li>
       <li data-i18n="price.fine.9">Free seats are the free accounts we can afford. An account without one waits: no web search, no AI, no second device. A paid plan does not wait.</li>
     </ul>

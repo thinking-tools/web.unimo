@@ -90,7 +90,7 @@ Everything else is sent for at the same moment, without being waited for:
   `.seal-scene`, `.quiet-scene` and `.finale-scene` in the page's own styles) and their captions read as plain
   text. What unimo is installed from is held back with them (`.install-stage`): that sheet places its aura
   and keeps the downloads behind the checkbox. So is the light behind each plan (`.plan .aura`): until that
-  sheet has placed it, the three would lie at the top of the page, behind the opening.
+  sheet has placed it, the four would lie at the top of the page, behind the opening.
 - The scripts. `unimo.js` and `lang.js` see to the first screen. The scripts of what lies further down (the
   roads, the memo that seals itself, the clocks) are fetched alongside and run once the first screen has been
   painted.
@@ -732,45 +732,62 @@ Behind the words, Prague Castle drawn in characters, in soft grey:
 
 ## Pricing
 
-`#pricing`, the first part of the day: "What it costs.", three plans, what every plan has, and the small print.
+`#pricing`, the first part of the day: "What it costs.", four plans, what every plan has, and the small print.
 The menu and the foot lead here.
 
 - **Nothing is bought on the page.** A plan is chosen in the app (the desktop app's Account window, which has
   the gateway open Stripe's checkout, and Stripe's portal for changing or stopping), so the plans have no
   buttons, and the part where unimo is installed comes next.
-- **The numbers** are the owner's decisions of 2 December 2026. The monthly prices and the paid plans'
-  searches and answers are those of `unimo/go-to-market.md` (section 0.3). A plan is paid by the month and no
-  other way: the owner dropped that table's yearly prices, and the gateway's plans by the week. Free is for
-  trying unimo, in the owner's words "a one time used 50 searches and 50 ai requests ... to try/test": its
-  searches and answers are given once and no daily ones follow, and it applies to accounts that already
-  exist too. The clipboard's length and the space are the owner's figures of the same day.
+- **The numbers** are the owner's decisions of 3 December 2026: four plans, paid by the month and no other
+  way. Free is for trying unimo, in the owner's words "a one time used 50 searches and 50 ai requests ...
+  to try/test": its searches and answers are given once and no daily ones follow, and it applies to accounts
+  that already exist too. The paid prices and Power-user's 1,000 searches were proposed in review that day
+  for margin (it had 2,000, and lost money on a subscriber who used it all), which the owner took. The owner
+  first called the plan "Boujee" and renamed it "Power-user" the same day. Files are
+  for paying accounts only, in the owner's words "I want to offer that file sharing feature only to paying
+  people"; Free keeps its 500 MB for what it syncs.
 
-  | | Free | Core | Tinkerer |
-  |---|---|---|---|
-  | Price | EUR 0 | EUR 4.90 a month | EUR 14.90 a month |
-  | Web searches | 50 in total | 300 a month | 1,000 a month |
-  | AI answers | 50 in total | 500 a month | 2,000 a month |
-  | Space | 500 MB | 50 GB | 100 GB |
-  | Clipboard items kept | the last 5 | the last 20 | the last 50 |
-  | Support | community | community | dedicated |
-  | A free seat | needed, and limited | not needed: "Available now" | not needed: "Available now" |
+  | | Free | Core | Tinkerer | Power-user |
+  |---|---|---|---|---|
+  | Price, VAT included | EUR 0 | EUR 6.99 a month | EUR 13.99 a month | EUR 34.99 a month |
+  | Web searches | 50 in total | 300 a month | 1,000 a month | 1,000 a month |
+  | AI answers | 50 in total | 300 a month | 1,000 a month | 2,000 a month |
+  | Space | 500 MB | 20 GB | 200 GB | 1 TB |
+  | Files (the unimo folder) | no | yes | yes | yes |
+  | Clipboard items kept | the last 5 | the last 20 | the last 50 | the last 100 |
+  | Support | community | community | dedicated | dedicated |
+  | A free seat | needed, and limited | not needed: "Available now" | not needed | not needed |
+  | Badge | | | "Recommended" | |
 
+- **Prices are shown with VAT in them.** The owner asked which is better; both the law and the research say
+  the same. EU law defines a consumer's selling price as the final price "including VAT and all other taxes"
+  (Directive 98/6/EC, article 2). Baymard's checkout research puts extra costs that appear late (shipping,
+  tax, fees) first among the reasons people abandon a purchase, and advises showing the full cost up front
+  (`https://baymard.com/blog/cart-abandonment-rate`, read 3 December 2026). So the page shows one price, the
+  one that is paid, and says "Prices include VAT." The prices end in .99 with the VAT in them; what unimo
+  keeps differs by country (VAT is 17% to 27% in the EU).
 - **What has to be so before this is published.** On 2 December 2026 only the Free column was what a visitor
   would get. Each of these has to be so first:
-  - **Stripe** sells Core and Tinkerer by the month at the prices above, VAT included, under those names. It
-    had test prices only: the gateway's public list (`https://api.unimo.app/api/billing/plans`) named one
-    plan, "test_lite", at EUR 2.00 a month. Its portal lets a customer switch between the two plans, and
+  - **Stripe** sells Core, Tinkerer and Power-user by the month at the prices above, VAT included, under
+    those names, each with its picture (`tools/plan.html` draws three: Power-user has none yet). It had test prices only
+    on 2 December: the gateway's public list (`https://api.unimo.app/api/billing/plans`) named one
+    plan, "test_lite", at EUR 2.00 a month. Its portal lets a customer switch between the three paid plans, and
     ends a cancelled plan at the end of the paid period: the gateway opens the portal as Stripe is set up,
     and follows what Stripe reports.
   - **The gateway** that is deployed holds accounts to the table (`gateway/src/quota/gate.ts`, `LIMITS`).
-    That day its working tree was changed to the table, with no plans by the week, and none of it was
-    released: the gateway that ran still gave Free 200 searches, then 5 a day, and 1 GB, and Core 20 GB.
+    On 2 December its working tree was changed to that day's table, with no plans by the week, and none of it
+    was released: the gateway that ran still gave Free 200 searches, then 5 a day, and 1 GB. It has no
+    Power-user plan.
   - **The clipboard is as long as the plan says.** Both apps keep five items whatever the plan
     (`desktop-app/src/clipboard.ts` and Android's `UnimoClipboardRecords`, `MAX_CLIPS`).
+  - **Files are only for paying accounts.** The apps turn the unimo folder on only under a paid plan. The
+    gateway cannot do it for them: it sees sealed files under opaque ids and cannot tell a file from a memo,
+    so on Free the 500 MB is the only limit an app that was changed would meet. What happens to the files of
+    an account whose plan ends is not decided.
   - **Support is what the page calls it.** "Community support" and "Dedicated support" are the owner's
     words ("community support to free and core and dedicated support for tinkerer"). The page says neither
-    where the community is nor what a Tinkerer account can count on; the small print should, once the owner
-    has said.
+    where the community is nor what a Tinkerer or Power-user account can count on; the small print should,
+    once the owner has said.
   - **The apps downloaded here do what this part says.** The desktop release linked then (v0.0.21) had no
     plan in its Account window and no offer of the browser. The Android app has no screen to choose a plan
     on, and says nothing when a search is refused for a spent allowance or a missing seat.
@@ -778,12 +795,15 @@ The menu and the foot lead here.
   - **The number of free seats** stands on the page with its sum (`unimo/go-to-market.md`, 2.7). The page
     says only that they are limited.
 - **Where the sentences come from.** "In every plan" makes claims the page already makes (the Features part,
-  the desk, the FAQ), shortened, and two of its own. One is that devices are not limited, which is so because
-  the gateway caps none. The other is the whole list of what is synced, which the owner asked for: it is the
-  apps' collections under the names a visitor knows (`contacts`, `notes`, `clipboard`, `notifications`,
-  `drive`, `web_history`, `picks` for the search index, `ai_collection`, `agent_facts` for what the AI was
-  allowed to keep, `settings`); the device list and the apps' icons are synced too and are not named. "Encrypted" and "Only your devices can read it" are said of what is synced, as in
-  Features: searches and questions pass through unimo's server in the clear. Under a paid plan's price: it
+  the desk, the FAQ, the open-source part), shortened, and two of its own. One is that devices are not
+  limited, which is so because the gateway caps none. The other is the whole list of what is synced, which the
+  owner asked for: it is the apps' collections under the names a visitor knows (`contacts`, `notes`,
+  `clipboard`, `notifications`, `web_history`, `picks` for the search index, `ai_collection`, `agent_facts`
+  for what the AI was allowed to keep, `settings`); the device list and the apps' icons are synced too and
+  are not named. Files (`drive`) are not in it, for Free has none: the small print says they come with the
+  paid plans, and each paid plan's space says "files included". "Open" says what the FAQ and the open-source
+  part say: the code is public and anyone can run the server. "Encrypted" and "Only your devices can read
+  it" are said of what is synced, as in Features: searches and questions pass through unimo's server in the clear. Under a paid plan's price: it
   renews until it is stopped, because it is a Stripe subscription (`gateway/src/payments/service.ts`, the
   checkout's `mode: 'subscription'`). Of the small print:
   - a plan that is stopped runs to the end of the paid period (Stripe's portal; the gateway keeps
@@ -811,18 +831,22 @@ The menu and the foot lead here.
   (`plan.ts`).
   The plans' names stay as they are in every language, and so does "Account", which is what the app's screen
   is called. A price is text in the language files, written as that language writes money and numbers
-  (`4,90 €`, `1.000`, `1 Go`). A language whose word for a seat is also its word for room calls the space
+  (`6,99 €`, `1.000`, `1 Go`). A language whose word for a seat is also its word for room calls the space
   something else (Czech "úložiště", Polish "przestrzeń"). A free seat is one that costs nothing, not one that
   is empty, and each language says so (Czech "bezplatné místo", German "Gratis-Platz", Polish "darmowe
   miejsce"): "volné místo" and "wolne miejsce" are also what a full disk lacks.
-- **The look.** Each plan is a sheet of the bar's glass with the same mark on it, for every plan has the
-  whole product. Behind a plan lies the opening's aura, as wide and as bright as what the plan brings in from
-  the web and AI (`--reach`, `--light`): the idea of the plans' pictures in Stripe (`tools/plan.html`). A
-  plan's parts lie in rows the three plans share (`subgrid`), so a line of one stands level with the same
-  line of the next, and they read across as a table; a browser without subgrid shows three plans whose lines
-  do not line up. On a phone the plans stand one under another. A price is its figure with what it is for
-  under it: beside it, the longer price broke onto a second line in the narrow columns and the shorter one
-  did not. "In every plan" is the Features' own list of facts (`.facts`). A plan's aura waits for the late
+- **The look.** Four plans side by side from 64rem, two and two from 48rem, one under another on a phone;
+  the plans, "In every plan" and the small print share one width (`--wide`, 76rem). Each plan is a sheet of
+  the bar's glass with the same mark on it, for every plan has the whole product. The plan we recommend,
+  Tinkerer, has a line round its sheet and a badge at the end of the mark's row (`.plan-pick`), which takes
+  no row of its own; a reader hears "Recommended" before the plan's name. "In every plan" has six facts in
+  at most three columns, so they fill their rows. Behind a plan lies the opening's aura, as wide and as
+  bright as what the plan brings in from the web and AI (`--reach`, `--light`): the idea of the plans'
+  pictures in Stripe (`tools/plan.html`). A plan's parts lie in rows the plans beside it share (`subgrid`),
+  so a line of one stands level with the same line of the next, and they read across as a table; a browser
+  without subgrid shows plans whose lines do not line up. A price is its figure with what it is for under
+  it: beside it, the longer price broke onto a second line in the narrow columns and the shorter one did
+  not. "In every plan" is the Features' own list of facts (`.facts`). A plan's aura waits for the late
   sheet, which places it (see "What loads when"). No line of a plan is dimmed: the grey that once set "No
   expert answers" apart was too faint to read.
 
