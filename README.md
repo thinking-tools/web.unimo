@@ -741,15 +741,16 @@ The menu and the foot lead here.
 - **The numbers** are the owner's decisions of 3 December 2026: four plans, paid by the month and no other
   way. Free is for trying unimo, in the owner's words "a one time used 50 searches and 50 ai requests ...
   to try/test": its searches and answers are given once and no daily ones follow, and it applies to accounts
-  that already exist too. The paid prices and Power-user's 1,000 searches were proposed in review that day
-  for margin (it had 2,000, and lost money on a subscriber who used it all), which the owner took. The owner
-  first called the plan "Boujee" and renamed it "Power-user" the same day. Files are
-  for paying accounts only, in the owner's words "I want to offer that file sharing feature only to paying
+  that already exist too. The prices and Power-user's 1,000 searches were proposed in review that day for
+  margin (it had 2,000, and lost money on a subscriber who used it all), which the owner took, then lowered
+  Core from EUR 6.99 to 5.99 and Tinkerer from 13.99 to 12.99. The owner first called the plan "Boujee" and
+  renamed it "Power-user" the same day. Files are for paying accounts only, in the owner's words "I want to offer that file sharing feature only to paying
   people"; Free keeps its 500 MB for what it syncs.
 
   | | Free | Core | Tinkerer | Power-user |
   |---|---|---|---|---|
-  | Price, VAT included | EUR 0 | EUR 6.99 a month | EUR 13.99 a month | EUR 34.99 a month |
+  | Price, VAT included | EUR 0 | EUR 5.99 a month | EUR 12.99 a month | EUR 34.99 a month |
+  | Under the price | To try it | about 20 cents a day | about 43 cents a day | about EUR 1.15 a day |
   | Web searches | 50 in total | 300 a month | 1,000 a month | 1,000 a month |
   | AI answers | 50 in total | 300 a month | 1,000 a month | 2,000 a month |
   | Space | 500 MB | 20 GB | 200 GB | 1 TB |
@@ -766,6 +767,15 @@ The menu and the foot lead here.
   (`https://baymard.com/blog/cart-abandonment-rate`, read 3 December 2026). So the page shows one price, the
   one that is paid, and says "Prices include VAT." The prices end in .99 with the VAT in them; what unimo
   keeps differs by country (VAT is 17% to 27% in the EU).
+- **A paid plan also says what it costs a day**, the owner's choice of 3 December 2026 over naming a coffee
+  or a fast-food menu (brands, prices that differ by country, a joke where the renewal belongs). A small
+  amount shown per day makes people weigh it against small daily spending, and they accept it more readily
+  (Gourville, "Pennies-a-Day", Journal of Consumer Research 1998); in a field experiment "$5 a day" drew
+  about four times the sign-ups of "$150 a month" (Hershfield, Shu and Benartzi, a savings programme, not
+  software); naming the small expense adds little once the price is per day (Gourville, Marketing Letters
+  1999). The effect turns round for large amounts, which these are not. The monthly price stays the large
+  figure, so the daily one never hides what is paid. It is the monthly price × 12 ÷ 365, rounded, and has
+  to be worked out again whenever a price changes (`price.*.day`).
 - **What has to be so before this is published.** On 2 December 2026 only the Free column was what a visitor
   would get. Each of these has to be so first:
   - **Stripe** sells Core, Tinkerer and Power-user by the month at the prices above, VAT included, under
@@ -803,8 +813,8 @@ The menu and the foot lead here.
   are not named. Files (`drive`) are not in it, for Free has none: the small print says they come with the
   paid plans, and each paid plan's space says "files included". "Open" says what the FAQ and the open-source
   part say: the code is public and anyone can run the server. "Encrypted" and "Only your devices can read
-  it" are said of what is synced, as in Features: searches and questions pass through unimo's server in the clear. Under a paid plan's price: it
-  renews until it is stopped, because it is a Stripe subscription (`gateway/src/payments/service.ts`, the
+  it" are said of what is synced, as in Features: searches and questions pass through unimo's server in the
+  clear. Under a paid plan's price, after what it costs a day: it renews until it is stopped, because it is a Stripe subscription (`gateway/src/payments/service.ts`, the
   checkout's `mode: 'subscription'`). Of the small print:
   - a plan that is stopped runs to the end of the paid period (Stripe's portal; the gateway keeps
     `cancelAtPeriodEnd`);
@@ -831,7 +841,7 @@ The menu and the foot lead here.
   (`plan.ts`).
   The plans' names stay as they are in every language, and so does "Account", which is what the app's screen
   is called. A price is text in the language files, written as that language writes money and numbers
-  (`6,99 €`, `1.000`, `1 Go`). A language whose word for a seat is also its word for room calls the space
+  (`5,99 €`, `1.000`, `1 Go`). A language whose word for a seat is also its word for room calls the space
   something else (Czech "úložiště", Polish "przestrzeń"). A free seat is one that costs nothing, not one that
   is empty, and each language says so (Czech "bezplatné místo", German "Gratis-Platz", Polish "darmowe
   miejsce"): "volné místo" and "wolne miejsce" are also what a full disk lacks.

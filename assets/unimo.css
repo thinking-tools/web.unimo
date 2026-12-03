@@ -3682,6 +3682,7 @@
   text-wrap: pretty;
 }
 
+.plan-term b,
 .plan-gets b {
   color: var(--foreground);
   font-weight: 600;
