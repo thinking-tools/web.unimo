@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node tools/dist.mjs"
+    "build": "bun policies/build.mjs tools/policies.css && node tools/dist.mjs"
   },
   "devDependencies": {
     "esbuild": "0.28.2",

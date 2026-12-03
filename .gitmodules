@@ -1,0 +1,3 @@
+[submodule "policies"]
+	path = policies
+	url = https://code.nolog.cz/thinking.tools/policies.web.thinking.tools.git

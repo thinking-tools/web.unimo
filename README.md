@@ -37,6 +37,8 @@ took only plain text for a drawing, it drew that source.)
 | File | What it holds |
 |---|---|
 | `index.html` | The page, in English. Every translatable element carries `data-i18n="key"`. Its `<style>` holds the styles of the first screen and the bar's road; colours and sizes are the custom properties at its top. |
+| `policies/` | thinking.tools' policies, a git submodule. Its build writes them as one page, `policies/index.html` (below, "The policies"). |
+| `terms/index.html`, `privacy/index.html` | The two addresses the apps open (`unimo.app/terms`, `unimo.app/privacy`). Each sends its reader on to that policy in the page above. |
 | `assets/unimo.css` | The styles of what lies below the first screen: the desk, and the two chapters under it. |
 | `assets/unimo.js` | Starts the page: the language, the menu, the name in the top bar. Then the roads. |
 | `assets/road.js` | What the roads share: how far along a held stage the page has scrolled, and which parts of a scene are there at which step. |
@@ -73,6 +75,7 @@ took only plain text for a drawing, it drew that source.)
 | `tools/picture.swift` | Draws those pages into pictures. |
 | `tools/castle.mjs` | Draws a photograph in characters (the two castle drawings). |
 | `tools/dist.mjs` | The build: writes what a server has to serve into `dist/`, made small and named by what is in it. |
+| `tools/policies.css` | unimo's colours and type for the policies' page (below, "The policies"). |
 | `package.json`, `bun.lock` | What the tools depend on, and the versions they are held to: esbuild for the build, `qrcode-generator` for the codes. |
 | `.github/workflows/site.yml` | Builds the site on GitHub: `dev` for the preview, `main` for the release (below, "Publishing"). |
 
@@ -652,6 +655,11 @@ under them. Under the panes stands what unimo does without: no ads, no trackers,
 - The encryption has not had an independent audit (`ts-sdk/README.md` says so), and the panes do not claim one.
 - "Sealed" and "We only ever hold ciphertext" are said of what is synced. Searches and questions pass through
   unimo's server in the clear, on their way out, and the privacy pane says so ("unimo asks … for you").
+- Pictures in image search are the one thing that does not go through unimo's server: the apps load them from the
+  search engine's own host (`img-src` in `desktop-app/src-tauri/tauri.conf.json`, `UnimoImageResult` in
+  `android-app`), which therefore sees the device's address. The desk's Images caption and the privacy pane say
+  so, in the same words. Neither names Brave: its terms allow "Powered by Brave" with its logo, or wording it
+  approved in writing (`go-to-market.md`, 5.2).
 
 ## The credits
 
@@ -895,8 +903,8 @@ This is the only place on the page a download is linked from, and the opening's 
 `<footer class="foot">`, on the same white: the company as thinking.tools names itself on its own site (name,
 address, company and VAT numbers), and four short lists: where to go on this page and to the code and the
 status page; the policies; where to write; where to follow. Every address is one thinking.tools publishes in
-its own footer (`thinking/web/index.html`), and the policies are its policies (`POLICIES.md` on the forge):
-unimo has none of its own yet.
+its own footer (`thinking/web/index.html`), and the policies are its policies, published with this site
+(below, "The policies"): unimo has none of its own yet.
 
 - "This page set no cookies and loaded nothing from anyone but us." is the old page's line and is true of this
   one: it sets no cookies, and every file it loads is its own.
@@ -911,7 +919,7 @@ which is not kept in git:
 
 ```bash
 bun install      # once: the tools' two dependencies (esbuild makes the files small)
-bun run build    # which runs: node tools/dist.mjs
+bun run build    # which builds the policies' page, then runs: node tools/dist.mjs
 ```
 
 Before a build that is to be published, point the downloads at the newest releases: `node tools/release.mjs`
@@ -1009,10 +1017,30 @@ www.unimo.app {
 - This configuration has not been run: there was no Caddy on the machine it was written on. `caddy validate`
   says whether it reads.
 
+### The policies
+
+The privacy policy, the terms and the cookie policy are thinking.tools', written in a repository of their own
+(`policies.web.thinking.tools` on the forge) and held here as the git submodule `policies/`, at the commit this
+site publishes. After a clone, fetch it once: `git submodule update --init`.
+
+`bun run build` first runs the submodule's own build (`policies/build.mjs`, which needs bun), which writes the
+three policies as one page, `policies/index.html`. The text and the page's layout are the submodule's; the
+colours and the type are unimo's: the build is handed `tools/policies.css`, which holds this page's colours
+under the names the policies' sheet reads, and sets the headings as this page sets its own.
+`tools/dist.mjs` then publishes that page, which the foot
+links to, and `terms/index.html` and `privacy/index.html`: the apps open `unimo.app/terms` and
+`unimo.app/privacy` where an account is made, and each of the two sends its reader on to that policy in the one
+page. A build without the submodule fails: a site without its terms is not published.
+
+A change to the policies reaches the site in two steps: it is pushed in its own repository, and then the
+submodule here is moved to it (`git submodule update --remote policies`), committed and pushed like any other
+change.
+
 ### On GitHub
 
-`.github/workflows/site.yml` builds the site on every push to `dev` and to `main`: it installs the tools by
-the lockfile, runs `tools/check-i18n.mjs` and `tools/check-install.mjs`, and builds.
+`.github/workflows/site.yml` builds the site on every push to `dev` and to `main`: it checks out the site with
+its submodule (over https, which the forge serves without a login), installs the tools by the lockfile, runs
+`tools/check-i18n.mjs` and `tools/check-install.mjs`, and builds.
 
 - **`dev` is the preview.** What it builds is deployed to GitHub Pages, at
   <https://thinking-tools.github.io/web.unimo/>, and nothing else is served there.

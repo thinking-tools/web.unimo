@@ -1,10 +1,11 @@
 /**
  * Builds the site: writes what a web server has to serve, and nothing else, into `dist/`.
  *
- *   bun run build      (which runs: node tools/dist.mjs)
+ *   bun run build      (which builds the policies' page, then runs: node tools/dist.mjs)
  *
  * It starts at the page and follows the names: every file the page names is published, and every file those
- * name. So a file nothing leads to (the page before the rebuild has some) stays behind.
+ * name. So a file nothing leads to (the page before the rebuild has some) stays behind. The policies' three
+ * files are published besides (POLICIES below).
  *
  * On the way each file is made small: scripts and styles by esbuild, the language files by writing them without
  * their spaces, and the page by taking out its comments and making its own styles and script small. The
@@ -31,6 +32,11 @@ import { fileURLToPath } from 'node:url';
 const site = fileURLToPath(new URL('../', import.meta.url));
 const out = join(site, 'dist');
 const PAGE = 'index.html';
+/**
+ * The policies: their page, which the build of the `policies/` submodule writes, and the two addresses the apps
+ * open, each of which sends its reader on to that page. Published whether or not the page names them.
+ */
+const POLICIES = ['policies/index.html', 'privacy/index.html', 'terms/index.html'];
 /** What is published under here carries a hash in its name. */
 const HASHED = 'assets/';
 
@@ -143,7 +149,7 @@ function publish(path) {
   return name;
 }
 
-publish(PAGE);
+for (const path of [PAGE, ...POLICIES]) publish(path);
 
 // What is published may name only what is published. NAME reads a name by how it is written. One written another
 // way (two addresses in one `srcset`, no quotes, a name put together from parts while the page runs) was neither
