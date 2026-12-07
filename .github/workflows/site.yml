@@ -1,6 +1,6 @@
 # Builds the site on every push to dev and to main.
 # What dev builds is the preview: GitHub Pages serves it, and serves nothing else.
-# What main builds is kept with the run as "dist", for the public release, which is another script's to make.
+# What main builds is checked here (and kept with the run as "dist"), then statichost.eu builds and publishes it.
 # README, "Publishing", says what has to be set in the repository for this.
 name: site
 
@@ -57,3 +57,18 @@ jobs:
     steps:
       - id: pages
         uses: actions/deploy-pages@v5
+
+  deploy:
+    if: github.ref_name == 'main'
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger statichost.eu build
+        env:
+          STATICHOST_API_TOKEN: ${{ secrets.STATICHOST_API_TOKEN }}
+        run: |
+          if [ -n "$STATICHOST_API_TOKEN" ]; then
+            curl -fsS -X POST -H "Authorization: Bearer $STATICHOST_API_TOKEN" https://builder.statichost.eu/unimo
+          else
+            curl -fsS -X POST https://builder.statichost.eu/unimo
+          fi
