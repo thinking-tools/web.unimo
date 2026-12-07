@@ -1,0 +1,15 @@
+{
+  "apiUrl": "https://app.tolgee.io",
+  "projectId": 37160,
+  "baseLanguage": "en",
+  "languages": {
+    "cs": { "tag": "cs-CZ", "name": "Čeština" },
+    "de": { "tag": "de-DE", "name": "Deutsch" },
+    "es": { "tag": "es-ES", "name": "Español" },
+    "fr": { "tag": "fr-FR", "name": "Français" },
+    "it": { "tag": "it-IT", "name": "Italiano" },
+    "pl": { "tag": "pl-PL", "name": "Polski" },
+    "pt": { "tag": "pt-PT", "name": "Português" },
+    "sk": { "tag": "sk-SK", "name": "Slovenčina" }
+  }
+}

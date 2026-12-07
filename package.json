@@ -3,7 +3,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "bun policies/build.mjs tools/policies.css && bun tools/dist.mjs"
+    "build": "bun policies/build.mjs tools/policies.css && bun tools/dist.mjs",
+    "i18n:extract": "bun tools/extract-i18n.mjs",
+    "i18n:check": "bun tools/check-i18n.mjs",
+    "i18n:status": "bun tools/tolgee.mjs status",
+    "i18n:push": "bun tools/extract-i18n.mjs && bun tools/tolgee.mjs push",
+    "i18n:pull": "bun tools/tolgee.mjs pull"
   },
   "devDependencies": {
     "esbuild": "0.28.2",

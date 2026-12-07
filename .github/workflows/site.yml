@@ -1,11 +1,13 @@
-# Builds the site on every push to dev and to main.
+# Builds the site on every push and pull request to dev and main.
 # What dev builds is the preview: GitHub Pages serves it, and serves nothing else.
 # What main builds is checked here (and kept with the run as "dist"), then statichost.eu builds and publishes it.
-# README, "Publishing", says what has to be set in the repository for this.
+# README says what secrets have to be set in the repository for this.
 name: site
 
 on:
   push:
+    branches: [dev, main]
+  pull_request:
     branches: [dev, main]
   workflow_dispatch:
 
@@ -30,14 +32,34 @@ jobs:
         with:
           bun-version: 1.4.4 # the one bun.lock was written by
       - run: bun install --frozen-lockfile
-      - run: bun tools/check-i18n.mjs
+      - name: Check local translations
+        env:
+          IS_MAIN: ${{ (github.event_name != 'pull_request' && github.ref_name == 'main') || (github.event_name == 'pull_request' && github.base_ref == 'main') }}
+        run: |
+          if [ "$IS_MAIN" = "true" ]; then
+            bun tools/check-i18n.mjs
+          else
+            bun tools/check-i18n.mjs --allow-missing
+          fi
+      - name: Check Tolgee translation status
+        env:
+          TOLGEE_API_KEY: ${{ secrets.TOLGEE_API_KEY }}
+          IS_MAIN: ${{ (github.event_name != 'pull_request' && github.ref_name == 'main') || (github.event_name == 'pull_request' && github.base_ref == 'main') }}
+        run: |
+          if [ -z "$TOLGEE_API_KEY" ]; then
+            echo "::notice::TOLGEE_API_KEY secret is not set; skipping remote Tolgee check."
+          elif [ "$IS_MAIN" = "true" ]; then
+            bun tools/tolgee.mjs status --strict
+          else
+            bun tools/tolgee.mjs status
+          fi
       - run: bun tools/check-install.mjs
       - run: bun run build
-      - if: github.ref_name == 'dev'
+      - if: github.event_name != 'pull_request' && github.ref_name == 'dev'
         uses: actions/upload-pages-artifact@v5
         with:
           path: dist
-      - if: github.ref_name == 'main'
+      - if: github.event_name != 'pull_request' && github.ref_name == 'main'
         uses: actions/upload-artifact@v7
         with:
           name: dist
@@ -45,7 +67,7 @@ jobs:
           if-no-files-found: error
 
   preview:
-    if: github.ref_name == 'dev'
+    if: github.event_name != 'pull_request' && github.ref_name == 'dev'
     needs: build
     runs-on: ubuntu-latest
     permissions:
@@ -59,7 +81,7 @@ jobs:
         uses: actions/deploy-pages@v5
 
   deploy:
-    if: github.ref_name == 'main'
+    if: github.event_name != 'pull_request' && github.ref_name == 'main'
     needs: build
     runs-on: ubuntu-latest
     steps:
