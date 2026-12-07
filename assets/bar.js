@@ -57,15 +57,17 @@ const answersAt = count => ({ from, until }) => count >= from && count < until;
 const BAR_EMS = 3.5;
 const ROW_EMS = 3.375;
 
-/** Where the road begins, as a scroll position: the aura goes by it too. */
+/** Where the road begins and ends, as scroll positions: the aura and the first-tap nudge go by them. */
 let roadStart = 0;
+let roadEnd = 0;
+let roadHeld = false;
 
 /**
  * The road begins once the bar has risen to the place it is held at, and not before its longest list is in view
  * there: typing while the bar is still on its way up would have the first answer over before the bar has
  * settled, and typing from the very top of the page would drop that list off the bottom of the screen.
  */
-function begin({ caughtAt, heldAt }) {
+function begin({ caughtAt, heldAt, end }) {
   const mostRows = Math.max(
     ...takes.flatMap(({ query, rows }) =>
       [...query.textContent].map((_, i) => rows.filter(answersAt(i + 1)).length),
@@ -75,8 +77,28 @@ function begin({ caughtAt, heldAt }) {
   const whereTheBarRests = caughtAt + heldAt; // from the top of the page: the stage starts with the bar
   const whereTheListFits = whereTheBarRests + em * (BAR_EMS + mostRows * ROW_EMS) + em - screenHeight();
   roadStart = Math.max(caughtAt, whereTheListFits, 0);
+  roadEnd = end;
   return roadStart;
 }
+
+/**
+ * Visitors often tap the bar on the first screen because its caret is blinking. Once, before the road starts
+ * typing, a tap scrolls smoothly to the middle of the first take ("Apps") so the typing plays along the way
+ * and shows that scrolling drives the bar; the listener is then removed.
+ */
+const FIRST_TAKE = (LEAD + (TYPED_IN_BY + ERASED_FROM) / 2) / (takes.length + LEAD);
+
+function dropNudge() {
+  launcher.removeEventListener('click', nudgeToApps);
+}
+
+function nudgeToApps() {
+  if (!roadHeld) return;
+  dropNudge();
+  scrollTo({ top: roadStart + (roadEnd - roadStart) * FIRST_TAKE, behavior: 'smooth' });
+}
+
+launcher.addEventListener('click', nudgeToApps);
 
 let glow;
 
@@ -95,6 +117,7 @@ function light(progress, isHeld) {
 let drawn = '';
 
 function draw(progress, isHeld) {
+  roadHeld = isHeld;
   light(progress, isHeld);
 
   const along = Math.max(0, progress * (takes.length + LEAD) - LEAD);
@@ -136,6 +159,7 @@ function draw(progress, isHeld) {
   // to one row at most with these letters, and with every letter still to come. (A list that only opens at the
   // second letter is empty at the first, and would let the caption in for that one letter.)
   const hasBegun = index > 0 || text !== '' || isErasing;
+  if (hasBegun) dropNudge();
   const hasNarrowed =
     isErasing || letters.every((_, i) => i + 1 < count || rows.filter(answersAt(i + 1)).length <= 1);
   const current = hasBegun && hasNarrowed ? caption : null;

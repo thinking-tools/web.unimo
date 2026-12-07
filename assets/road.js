@@ -51,9 +51,9 @@ export function stepsOf(scene) {
  * Calls `draw(progress, isHeld)` now and whenever the answer may have changed, and returns a function that asks
  * again (for when the stage's own content has changed).
  *
- * `begin` says where the road starts, as a scroll position. It is given where the stage is caught (`caughtAt`)
- * and how far from the top of the screen it is held (`heldAt`). The default starts the road at the top of the
- * page.
+ * `begin` says where the road starts, as a scroll position. It is given where the stage is caught (`caughtAt`),
+ * how far from the top of the screen it is held (`heldAt`), and where the road ends (`end`). The default starts
+ * the road at the top of the page.
  *
  * A stage may be held inside another stage: the outer one is let go, and the inner one stays behind for a
  * distance of its own. `road` is then still the block that stands still in the page, the outer one's, which is
@@ -75,8 +75,8 @@ export function followRoad(road, stage, draw, begin = () => 0, distance = road) 
     const releasedAt = road.getBoundingClientRect().bottom + scrollY - stage.offsetHeight - heldAt;
     const caughtAt = releasedAt - track;
     const pageEnd = document.documentElement.scrollHeight - innerHeight;
-    start = Math.max(0, begin({ caughtAt, heldAt }));
     end = Math.min(releasedAt, pageEnd); // a page that ends with the road still plays it to the end
+    start = Math.max(0, begin({ caughtAt, heldAt, end }));
   }
 
   function update() {

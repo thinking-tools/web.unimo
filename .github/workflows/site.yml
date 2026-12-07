@@ -30,8 +30,8 @@ jobs:
         with:
           bun-version: 1.4.4 # the one bun.lock was written by
       - run: bun install --frozen-lockfile
-      - run: node tools/check-i18n.mjs
-      - run: node tools/check-install.mjs
+      - run: bun tools/check-i18n.mjs
+      - run: bun tools/check-install.mjs
       - run: bun run build
       - if: github.ref_name == 'dev'
         uses: actions/upload-pages-artifact@v5

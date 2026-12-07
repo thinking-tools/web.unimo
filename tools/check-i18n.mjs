@@ -1,8 +1,8 @@
-#!/usr/bin/env node
+#!/usr/bin/env bun
 /**
  * Checks that every language file has exactly the keys the page asks for, and that the language picker, the
  * list in the page's head and the language files all name the same languages.
- * Run from the repository root:  node tools/check-i18n.mjs
+ * Run from the repository root:  bun tools/check-i18n.mjs
  */
 import { readFileSync, readdirSync } from 'node:fs';
 

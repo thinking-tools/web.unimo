@@ -1,3 +1,3 @@
 image: oven/bun:1.4.4
-command: bun install --frozen-lockfile && bun tools/check-i18n.mjs && bun tools/check-install.mjs && bun policies/build.mjs tools/policies.css && bun tools/dist.mjs && cp _headers dist/_headers
+command: bun install --frozen-lockfile && bun tools/check-i18n.mjs && bun tools/check-install.mjs && bun run build && cp _headers dist/_headers
 public: dist

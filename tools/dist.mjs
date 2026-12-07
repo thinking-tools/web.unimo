@@ -1,7 +1,7 @@
 /**
  * Builds the site: writes what a web server has to serve, and nothing else, into `dist/`.
  *
- *   bun run build      (which builds the policies' page, then runs: node tools/dist.mjs)
+ *   bun run build      (which builds the policies' page, then runs: bun tools/dist.mjs)
  *
  * It starts at the page and follows the names: every file the page names is published, and every file those
  * name. So a file nothing leads to (the page before the rebuild has some) stays behind. The policies' three

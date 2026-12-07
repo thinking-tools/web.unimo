@@ -4,7 +4,7 @@
 // - The page's links: each file is linked as often as the page shows it, a system's button and its row lead to
 //   that system's file, and the desktop files are those of one release (tools/release.mjs writes them).
 // - The codes: each is the drawing of its address (tools/qr.mjs), and that address is where its step leads.
-// node tools/check-install.mjs
+// bun tools/check-install.mjs
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { releaseFrom } from '../assets/release.js';
@@ -74,7 +74,7 @@ for (const [system, file] of Object.entries({ mac: 'dmg', windows: 'exe', linux:
 
 /* ── the codes ────────────────────────────────────────── */
 
-assert.equal(drawn(page), page, 'a code is not the drawing of its address: run node tools/qr.mjs');
+assert.equal(drawn(page), page, 'a code is not the drawing of its address: run bun tools/qr.mjs');
 
 // The first code is where the first step's link leads. The second leads to this part of this page, at the
 // address the page gives as its own.
