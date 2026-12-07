@@ -159,7 +159,7 @@ function summarizeDiff(prev, next) {
   return parts.join(', ');
 }
 
-if (import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const checkOnly = process.argv.includes('--check');
   const html = readFileSync('index.html', 'utf8');
   const extracted = extractEnglish(html);

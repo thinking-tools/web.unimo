@@ -15,10 +15,15 @@ const isWide = matchMedia('(width >= 45rem)');
 /* ── language ─────────────────────────────────────────── */
 
 /** The picker's options are the list of languages the page speaks. */
-const spoken = code => ([...picker.options].some(option => option.value === code) ? code : 'en');
-const twoLetters = tag => tag.slice(0, 2).toLowerCase();
+const offered = code => [...picker.options].some(option => option.value === code);
+const spoken = tag => {
+  const norm = (tag || 'en').replace(/_/g, '-').toLowerCase();
+  if (offered(norm)) return norm;
+  const base = norm.split('-')[0];
+  return offered(base) ? base : 'en';
+};
 
-const deviceLang = spoken(twoLetters(navigator.language || 'en'));
+const deviceLang = spoken(navigator.language);
 const askedLang = new URLSearchParams(location.search).get('lang');
 
 async function showLang(code) {
@@ -84,7 +89,7 @@ isWide.addEventListener('change', () => {
 });
 
 watchHeadline();
-await showLang(askedLang ? spoken(twoLetters(askedLang)) : deviceLang);
+await showLang(askedLang ? spoken(askedLang) : deviceLang);
 
 /* ── what lies further down ───────────────────────────── */
 

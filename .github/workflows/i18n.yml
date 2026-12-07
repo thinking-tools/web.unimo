@@ -92,8 +92,8 @@ jobs:
             exit 0
           fi
           if [ -n "$LANGS" ]; then
-            if ! printf '%s' "$LANGS" | grep -Eq '^[a-z]{2}(,[a-z]{2})*$'; then
-              echo "Invalid languages input: must be comma-separated 2-letter codes (e.g. it,pt,sk)"
+            if ! printf '%s' "$LANGS" | grep -Eq '^[a-z]{2}(-[a-z]{2,4})?(,[a-z]{2}(-[a-z]{2,4})?)*$'; then
+              echo "Invalid languages input: must be comma-separated codes (e.g. nl,ja,pt-br,uk)"
               exit 1
             fi
             bun tools/tolgee.mjs pull --lang "$LANGS"

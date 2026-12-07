@@ -1236,9 +1236,9 @@ h1 span {
   // The languages there are files for in /assets/lang/ (tools/check-i18n.mjs holds this list to them). A visitor
   // who is going to get one waits a moment for it instead of watching the text swap, and its file is sent for
   // now, while the scripts are still on their way. Everyone else reads English at once.
-  var translated = ['cs', 'de', 'es', 'fr', 'pl'];
-  var wanted = new URLSearchParams(location.search).get('lang') || navigator.language || '';
-  wanted = wanted.slice(0, 2).toLowerCase();
+  var translated = ['cs', 'de', 'es', 'fr', 'it', 'ja', 'nl', 'pl', 'pt', 'pt-br', 'sk', 'uk'];
+  var raw = (new URLSearchParams(location.search).get('lang') || navigator.language || '').replace(/_/g, '-').toLowerCase();
+  var wanted = translated.indexOf(raw) !== -1 ? raw : raw.split('-')[0];
   if (translated.indexOf(wanted) !== -1) {
     root.classList.add('lang-wait');
     var file = document.createElement('link');
@@ -1331,7 +1331,14 @@ h1 span {
           <option value="de">Deutsch</option>
           <option value="es">Español</option>
           <option value="fr">Français</option>
+          <option value="it">Italiano</option>
+          <option value="ja">日本語</option>
+          <option value="nl">Nederlands</option>
           <option value="pl">Polski</option>
+          <option value="pt">Português (PT)</option>
+          <option value="pt-br">Português (BR)</option>
+          <option value="sk">Slovenčina</option>
+          <option value="uk">Українська</option>
         </select>
       </div>
     </nav>

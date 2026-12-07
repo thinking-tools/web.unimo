@@ -8,8 +8,12 @@
     "es": { "tag": "es-ES", "name": "Español" },
     "fr": { "tag": "fr-FR", "name": "Français" },
     "it": { "tag": "it-IT", "name": "Italiano" },
+    "ja": { "tag": "ja-JP", "name": "日本語" },
+    "nl": { "tag": "nl-NL", "name": "Nederlands" },
     "pl": { "tag": "pl-PL", "name": "Polski" },
-    "pt": { "tag": "pt-PT", "name": "Português" },
-    "sk": { "tag": "sk-SK", "name": "Slovenčina" }
+    "pt": { "tag": "pt-PT", "name": "Português (PT)" },
+    "pt-br": { "tag": "pt-BR", "name": "Português (BR)" },
+    "sk": { "tag": "sk-SK", "name": "Slovenčina" },
+    "uk": { "tag": "uk-UA", "name": "Українська" }
   }
 }
