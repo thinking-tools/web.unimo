@@ -501,8 +501,8 @@ html:not(.js) .lang {
    have and ends a line lower. */
 .hero {
   --group: calc(
-    3.12 * var(--title-size) + var(--gap-download) + 3.25rem + 1rem + 1.875rem * var(--platform-lines) +
-      var(--gap-bar) + 3.5 * var(--bar-scale)
+    3.12 * var(--title-size) + var(--gap-bar) + 3.5 * var(--bar-scale) + var(--gap-download) + 3.25rem + 1rem +
+      1.875rem * var(--platform-lines)
   );
   display: flex;
   flex-direction: column;
@@ -526,6 +526,15 @@ h1 span {
   display: block;
 }
 
+/* the opening's download button and platform list, standing under the bar on the first screen */
+.hero-cta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 100%;
+  margin-top: var(--gap-download);
+}
+
 /* the apps' primary button, at the size of a page's one action */
 .download {
   display: flex;
@@ -533,7 +542,6 @@ h1 span {
   gap: 0.625rem;
   max-width: 100%;
   min-height: 3.25rem;
-  margin-top: var(--gap-download);
   padding: 0.75rem clamp(1.25rem, 6vw, 1.75rem); /* a long label on a narrow phone gives up padding before it wraps */
   border-radius: 1.625rem; /* a pill at one line, and still a sound shape should a label take two */
   background: var(--primary);
@@ -1149,6 +1157,38 @@ h1 span {
     position: sticky;
     top: var(--bar-hold);
     z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
+
+  .js:where(.is-tall) .stage > .launcher {
+    grid-area: 1 / 1;
+  }
+
+  /* On the first screen the CTA sits below the bar; once the bar begins its road, the CTA gives way to the
+     results list and captions in the same row. */
+  .js:where(.is-tall) .stage > :is(.hero-cta, .does) {
+    grid-area: 2 / 1;
+    align-self: start;
+  }
+
+  .js:where(.is-tall) .hero-cta {
+    transition:
+      opacity 240ms cubic-bezier(0.2, 0, 0, 1),
+      translate 240ms cubic-bezier(0.2, 0, 0, 1),
+      visibility 0s;
+  }
+
+  .js:where(.is-tall) .hero-cta.is-away {
+    opacity: 0;
+    translate: 0 0.5rem;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      opacity 240ms cubic-bezier(0.2, 0, 0, 1),
+      translate 240ms cubic-bezier(0.2, 0, 0, 1),
+      visibility 0s 240ms;
   }
 
   /* "Usage" lands a little way down the bar's road, where the first thing is typed and its caption stands:
@@ -1446,40 +1486,13 @@ h1 span {
        it stays there for as long as this block lasts, while scrolling types into it (bar.js). -->
   <div class="journey">
 
-  <!-- the opening: what it is and how to get it -->
+  <!-- the opening: headline -->
   <section class="hero" aria-labelledby="hero-title">
     <h1 id="hero-title">
       <span data-i18n="h1.1">One line.</span>
       <span data-i18n="h1.2">All your devices.</span>
       <span data-i18n="h1.3">Private. Synced. Quiet.</span>
     </h1>
-
-    <!-- One button: a seat in the beta, which is taken by installing the app and signing up in it. So the button
-         leads to where unimo is installed (#install, near the end of the page). The script in the head names
-         the visitor's system and the stylesheet shows its mark; without a known system the button has none. -->
-    <a class="download" href="#install">
-      <svg class="os" data-for="android" aria-hidden="true"><use href="#os-android"/></svg>
-      <svg class="os" data-for="mac" aria-hidden="true"><use href="#os-mac"/></svg>
-      <svg class="os" data-for="windows" aria-hidden="true"><use href="#os-windows"/></svg>
-      <svg class="os" data-for="linux" aria-hidden="true"><use href="#os-linux"/></svg>
-      <span data-i18n="cta">Get unimo free</span>
-    </a>
-
-    <!-- What unimo runs on. Every name leads where the button does: the downloads themselves are in #install
-         and nowhere else, behind its checkbox. The web app has no address yet, and stands here as a link still
-         to be made. The line's first words say what the button above means by a seat: the beta takes a limited
-         number of accounts for now. -->
-    <p class="platforms">
-      <span data-i18n="avail.lead">Open beta on</span>
-      <br />
-      <a href="#install"><svg class="os" aria-hidden="true"><use href="#os-android"/></svg><span>Android</span></a>,
-      <a href="#install"><svg class="os" aria-hidden="true"><use href="#os-grapheneos"/></svg><span>GrapheneOS</span></a>,
-      <a href="#install"><svg class="os" aria-hidden="true"><use href="#os-mac"/></svg><span>Mac</span></a>,
-      <a href="#install"><svg class="os" aria-hidden="true"><use href="#os-windows"/></svg><span>Windows</span></a>,
-      <a href="#install"><svg class="os" aria-hidden="true"><use href="#os-linux"/></svg><span>Linux</span></a>
-      <span data-i18n="avail.and">and</span>
-      <a><svg class="os" aria-hidden="true"><use href="#glyph-globe"/></svg><span>Web</span></a>
-    </p>
   </section>
 
   <!-- What the bar does, shown on the bar itself. Everything it will ever show is written out here; bar.js only
@@ -1547,6 +1560,29 @@ h1 span {
           </div>
         </div>
       </div>
+    </div>
+
+    <!-- Under the bar on the first screen: the download button and what unimo runs on. Both lead to #install,
+         where the downloads sit behind the beta checkbox. -->
+    <div class="hero-cta">
+      <a class="download" href="#install">
+        <svg class="os" data-for="android" aria-hidden="true"><use href="#os-android"/></svg>
+        <svg class="os" data-for="mac" aria-hidden="true"><use href="#os-mac"/></svg>
+        <svg class="os" data-for="windows" aria-hidden="true"><use href="#os-windows"/></svg>
+        <svg class="os" data-for="linux" aria-hidden="true"><use href="#os-linux"/></svg>
+        <span data-i18n="cta">Get unimo free</span>
+      </a>
+      <p class="platforms">
+        <span data-i18n="avail.lead">Open beta on</span>
+        <br />
+        <a href="#install"><svg class="os" aria-hidden="true"><use href="#os-android"/></svg><span>Android</span></a>,
+        <a href="#install"><svg class="os" aria-hidden="true"><use href="#os-grapheneos"/></svg><span>GrapheneOS</span></a>,
+        <a href="#install"><svg class="os" aria-hidden="true"><use href="#os-mac"/></svg><span>Mac</span></a>,
+        <a href="#install"><svg class="os" aria-hidden="true"><use href="#os-windows"/></svg><span>Windows</span></a>,
+        <a href="#install"><svg class="os" aria-hidden="true"><use href="#os-linux"/></svg><span>Linux</span></a>
+        <span data-i18n="avail.and">and</span>
+        <a><svg class="os" aria-hidden="true"><use href="#glyph-globe"/></svg><span>Web</span></a>
+      </p>
     </div>
 
     <!-- one kind of thing at a time, in the order the bar shows them -->

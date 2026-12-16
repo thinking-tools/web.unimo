@@ -11,6 +11,7 @@ import { clamp01, followRoad, screenHeight } from './road.js';
 const journey = document.querySelector('.journey');
 const stage = journey.querySelector('.stage');
 const launcher = stage.querySelector('.launcher');
+const heroCta = stage.querySelector('.hero-cta');
 const typed = launcher.querySelector('.launcher-typed');
 const caret = launcher.querySelector('.launcher-caret');
 const list = launcher.querySelector('.launcher-list');
@@ -119,6 +120,7 @@ let drawn = '';
 function draw(progress, isHeld) {
   roadHeld = isHeld;
   light(progress, isHeld);
+  heroCta?.classList.toggle('is-away', isHeld && progress > 0);
 
   const along = Math.max(0, progress * (takes.length + LEAD) - LEAD);
   const index = Math.min(Math.floor(along), takes.length - 1);

@@ -4483,10 +4483,9 @@
   fill: currentColor;
 }
 
-/* the heart is the logo's red, drawn as a letter and not as a picture a system would swap in */
+/* the heart inherits the heading's ink, drawn as a letter and not as a picture a system would swap in */
 .heart {
   display: inline-block;
-  color: #c83228;
   font-family: var(--font-sans);
   font-variant-emoji: text;
 }
