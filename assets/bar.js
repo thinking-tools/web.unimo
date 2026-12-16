@@ -54,7 +54,7 @@ const takes = [...list.querySelectorAll('.take')].map(take => ({
 const answersAt = count => ({ from, until }) => count >= from && count < until;
 
 /** The bar in its frame is this many of its own em tall, with a gap under it; a row of the list about this many. */
-const BAR_EMS = 3.5;
+const BAR_EMS = 4.625;
 const ROW_EMS = 3.375;
 
 /** Where the road begins and ends, as scroll positions: the aura and the first-tap nudge go by them. */

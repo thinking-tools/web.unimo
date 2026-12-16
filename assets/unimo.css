@@ -6,7 +6,8 @@
    Here the three share the bar's width, and a label too long for its pill is cut short. */
 .launcher-pills {
   display: flex;
-  gap: 0.5em;
+  gap: 0.375em;
+  padding: 0.0625em;
 }
 
 .launcher-pills > span {
@@ -15,23 +16,26 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: calc(0.5 * var(--bar-scale));
+  gap: calc(0.375 * var(--bar-scale));
   min-width: 0;
-  min-height: calc(2.25 * var(--bar-scale));
+  min-height: calc(2 * var(--bar-scale));
   padding-inline: calc(0.75 * var(--bar-scale));
   border-radius: 9999px;
-  background: var(--pane);
-  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-  font-size: 0.875em;
-  font-weight: 500;
-  line-height: 1.5;
+  background: light-dark(rgb(255 255 255 / 0.95), rgb(18 21 29 / 0.92));
+  color: light-dark(#0f172a, rgb(228 234 244 / 0.88));
+  box-shadow: inset 0 0 0 var(--hairline) light-dark(rgb(15 23 42 / 0.13), rgb(255 255 255 / 0.075));
+  font-size: 0.8125em;
+  font-weight: 480;
+  letter-spacing: -0.008em;
+  line-height: 1.4;
   white-space: nowrap;
 }
 
 .launcher-pills svg {
   flex: none;
-  width: var(--bar-scale);
-  height: var(--bar-scale);
+  width: calc(0.9375 * var(--bar-scale));
+  height: calc(0.9375 * var(--bar-scale));
+  color: light-dark(#475569, rgb(164 176 198 / 0.8));
   fill: currentColor;
 }
 
@@ -40,12 +44,25 @@
   text-overflow: ellipsis;
 }
 
-/* a pill that is about to be taken: tinted as the app tints the one under the pointer */
+/* a pill that is about to be taken: highlighted as the app highlights the selected action pill */
 .pick {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: color-mix(in srgb, var(--accent) 20%, transparent);
+  pointer-events: none;
+}
+
+.launcher-pills > span:has(> .pick.on) {
+  background: light-dark(
+    color-mix(in srgb, var(--accent) 16%, #ffffff),
+    color-mix(in srgb, var(--accent) 22%, #141822)
+  );
+  color: light-dark(color-mix(in srgb, var(--accent) 85%, black), #ffffff);
+  box-shadow: none;
+}
+
+.launcher-pills > span:has(> .pick.on) svg {
+  color: light-dark(var(--accent), color-mix(in srgb, var(--accent) 55%, white));
 }
 
 /* More pills than there is room for, as when the bar searches the web: there the app lets them keep their width,
@@ -64,12 +81,17 @@
    (unimo-ui-lib, result.css) */
 .result-url {
   overflow: hidden;
-  color: color-mix(in srgb, currentColor 65%, transparent);
-  font-size: 0.875em;
-  font-weight: 500;
-  line-height: 1.2;
+  color: light-dark(rgb(51 65 85 / 0.82), rgb(156 167 188 / 0.78));
+  font-size: 0.8125em;
+  font-weight: 460;
+  letter-spacing: -0.004em;
+  line-height: 1.25;
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+
+.result.is-selected .result-url {
+  color: color-mix(in srgb, var(--accent-text) 88%, transparent);
 }
 
 .result-url + .result-description {
@@ -109,9 +131,14 @@
   place-items: center;
   aspect-ratio: var(--ratio);
   overflow: hidden;
-  border-radius: 0.5em;
+  border-radius: 0.625em;
   background: var(--secondary);
   color: color-mix(in srgb, currentColor 65%, transparent);
+}
+
+.result-tile:has(.result-caption) {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
 }
 
 .result-tile > svg {
@@ -180,7 +207,8 @@
 }
 
 /* it turns on the row itself: the tile a mark stands on comes back with the mark */
-.result-icon:has(.spinner.on) {
+.result-icon:has(.spinner.on),
+.result.is-selected .result-icon:has(.spinner.on) {
   background: none;
 }
 
@@ -230,7 +258,7 @@
   flex-direction: column;
   align-items: center;
   width: 100%;
-  padding-bottom: calc(17 * var(--bar-scale) + var(--space));
+  padding-bottom: calc(18 * var(--bar-scale) + var(--space));
 }
 
 .ask > .launcher {
@@ -2811,10 +2839,10 @@
   overflow: hidden;
   padding: var(--pad);
   border-radius: calc(1.375 * var(--bar-scale));
-  background: rgb(22 24 28 / 0.58);
+  background: rgb(14 16 22 / 0.93);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.1),
-    inset 0 0 0 1px rgb(255 255 255 / 0.06);
+    inset 0 0 0 1px rgb(255 255 255 / 0.065);
 }
 
 /* the name and the claim are one headline in two tones, as the chapters' are, a size under the page's headings */
@@ -3541,7 +3569,7 @@
   position: relative;
   display: grid;
   grid-template-rows: subgrid;
-  grid-row: span 10; /* the mark, the name, the price, its terms, and six lines */
+  grid-row: span 11; /* the mark, the name, the price, its terms, and seven lines */
 }
 
 .plan + .plan {
@@ -3665,7 +3693,7 @@
 
 /* what a plan brings: a line for each kind of thing, in one order in all four */
 .plan-gets {
-  grid-row: 5 / span 6; /* by count: where the rows are not shared, the last line is not where it is here */
+  grid-row: 5 / span 7; /* by count: where the rows are not shared, the last line is not where it is here */
   display: grid;
   grid-template-rows: subgrid;
   margin: 1.25rem 0 0;

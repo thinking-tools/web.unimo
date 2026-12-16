@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0a0a">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0d0f15">
 <meta name="description" content="Open apps, find people and memos, search the web and ask questions from one bar. Works across Android, Mac, Windows and Linux. Only your devices can read what it keeps.">
 <meta property="og:title" content="unimo: one private search bar for your phone and computer">
 <meta property="og:description" content="Open apps, find people and memos, search the web and ask questions from one bar. Only your devices can read what it keeps.">
@@ -38,19 +38,20 @@
   color-scheme: light dark;
 
   /* from unimo-ui-lib tokens.css */
-  --background: light-dark(#ffffff, #0a0a0a);
-  --foreground: light-dark(#0a0a0a, #fafafa);
-  --popover: light-dark(#ffffff, #16181c);
+  --background: light-dark(#ffffff, #0d0f15);
+  --foreground: light-dark(#0f172a, #f4f6fb);
+  --popover: light-dark(rgb(255 255 255 / 0.96), rgb(16 19 27 / 0.96));
   --primary: light-dark(#171717, #fafafa);
   --primary-foreground: light-dark(#fafafa, #171717);
-  --secondary-foreground: light-dark(#171717, #fafafa);
-  --accent: light-dark(#737373, #3b82f6);
-  --link: light-dark(#2563eb, #60a5fa);
-  --border: light-dark(#d4d4d4, #3d3d3d);
-  --ring: light-dark(#737373, #3b82f6);
-  --secondary: light-dark(#f5f5f5, #262626);
+  --secondary-foreground: light-dark(#0f172a, #f4f6fb);
+  --accent: light-dark(#2563eb, #3b82f6);
+  --link: light-dark(#1d4ed8, #93c5fd);
+  --border: light-dark(rgb(15 23 42 / 0.14), rgb(255 255 255 / 0.12));
+  --ring: light-dark(#2563eb, #60a5fa);
+  --secondary: light-dark(rgb(15 23 42 / 0.07), rgb(255 255 255 / 0.065));
   --positive: light-dark(#4b7342, #d3dd92);
-  --font-sans: system-ui, sans-serif;
+  --hairline: 1px;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
   --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
   --transition-fast: 150ms cubic-bezier(0.2, 0, 0, 1);
 
@@ -81,6 +82,12 @@
   /* the gutters, kept clear of a phone's notch when it lies on its side */
   --edge-start: max(var(--gutter), env(safe-area-inset-left));
   --edge-end: max(var(--gutter), env(safe-area-inset-right));
+}
+
+@media (resolution >= 2dppx) {
+  :root {
+    --hairline: 0.5px; /* one device pixel */
+  }
 }
 
 @media (width >= 45rem) {
@@ -495,7 +502,7 @@ html:not(.js) .lang {
 .hero {
   --group: calc(
     3.12 * var(--title-size) + var(--gap-download) + 3.25rem + 1rem + 1.875rem * var(--platform-lines) +
-      var(--gap-bar) + 2.75 * var(--bar-scale)
+      var(--gap-bar) + 3.5 * var(--bar-scale)
   );
   display: flex;
   flex-direction: column;
@@ -628,7 +635,7 @@ h1 span {
   --shape: 1.25; /* its height over its width: taller than wide on a phone, the other way on a wide screen */
   position: absolute;
   z-index: -1;
-  top: calc(1.375 * var(--bar-scale)); /* the bar's middle */
+  top: calc(1.75 * var(--bar-scale)); /* the bar's middle */
   left: 50%;
   width: min(150%, 46rem); /* half as wide again as a phone's screen, so that it is tall enough without being thin */
   aspect-ratio: 1 / var(--shape);
@@ -706,39 +713,25 @@ h1 span {
 }
 
 /* The bar, drawn as the desktop app draws it. Every length is the app's own (desktop-app/src/ui/styles.css, and
-   command-bar.css, result.css and caret.css in unimo-ui-lib), in em where the app says rem: one em here is
-   --bar-scale, the app's 16px. Where a part sets its own font size, its lengths are multiples of --bar-scale. */
-.launcher,
-.glass {
-  --hairline: 1px;
-}
-
+   command-bar.css, result.css, keycap.css and caret.css in unimo-ui-lib), in em where the app says rem: one em
+   here is --bar-scale, the app's 16px. Where a part sets its own font size, its lengths are multiples of
+   --bar-scale. */
 .launcher {
-  --pane: light-dark(rgb(255 255 255 / 0.9), rgb(22 24 28 / 0.58));
-  --pane-edge: 0 0 0 var(--hairline) light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.09));
   position: relative;
   z-index: 1; /* the list drops over what lies under the bar */
   width: min(100%, 34rem);
-  height: 2.75em; /* the bar in its frame: the list hangs below without pushing the page down */
+  height: 3.5em; /* the bar in its frame: the list hangs below without pushing the page down */
   font-size: var(--bar-scale);
-  line-height: 1.6;
+  line-height: 1.4;
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
   text-align: start;
   cursor: default;
   -webkit-user-select: none;
   user-select: none;
 }
 
-@media (resolution >= 2dppx) {
-  .launcher,
-  .glass {
-    --hairline: 0.5px; /* one device pixel */
-  }
-}
-
-/* The frame is glass. No desktop lies behind it here, so the glass is made at its edges, as the app makes it
-   where nothing blurs the screen: a lit rim inside, a hairline and a short shadow outside. The sheets of the
-   install part are made of the same (.glass). */
-.launcher-frame,
+/* The sheets of the pricing and install parts: frosted glass, with a lit rim inside, a hairline and a short
+   shadow outside. */
 .glass {
   background: linear-gradient(light-dark(rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.07)), transparent 2.5em)
     light-dark(rgb(255 255 255 / 0.56), rgb(0 0 0 / 0.22));
@@ -748,52 +741,88 @@ h1 span {
     0 0 0 var(--hairline) light-dark(rgb(0 0 0 / 0.16), rgb(0 0 0 / 0.55)),
     0 1px 2px light-dark(rgb(0 0 0 / 0.08), rgb(0 0 0 / 0.2)),
     0 4px 9px -1px light-dark(rgb(0 0 0 / 0.12), rgb(0 0 0 / 0.3));
-  /* glass: it shows only where something lies behind it, as on the desk's laptop */
   -webkit-backdrop-filter: blur(1.5em) saturate(1.5);
   backdrop-filter: blur(1.5em) saturate(1.5);
 }
 
+/* The launcher frame: cool-platinum frosted glass in light, deep smoked obsidian in dark
+   (desktop-app/src/ui/styles.css), keeping the bar and results crisp over any ground. */
 .launcher-frame {
-  --bar-radius: 1.125em;
-  --frame: 0.25em;
+  --bar-radius: 1.375em; /* concentric with 2.25em round buttons + 0.25em inset */
+  --frame: 0.375em;
+  --list-radius: 1em; /* concentric with 0.625em rows inside 0.375em padding */
   position: absolute;
   inset: 0 0 auto;
   display: flex;
   flex-direction: column;
-  gap: var(--frame); /* as thick between the bar and the list as around them */
+  gap: var(--frame); /* as thick between the panes as around them */
   padding: var(--frame);
   border-radius: calc(var(--bar-radius) + var(--frame)); /* concentric with the bar */
+  background:
+    linear-gradient(
+      180deg,
+      light-dark(rgb(255 255 255 / 0.28), rgb(255 255 255 / 0.075)) 0%,
+      light-dark(transparent, rgb(255 255 255 / 0.015)) 25%,
+      transparent 100%
+    )
+    light-dark(rgb(214 221 234 / 0.84), rgb(9 11 16 / 0.84));
+  box-shadow:
+    inset 0 1px 0 0 light-dark(rgb(255 255 255 / 0.88), rgb(255 255 255 / 0.17)),
+    inset 0 0 0 var(--hairline) light-dark(rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.095)),
+    0 0 0 var(--hairline) light-dark(rgb(15 23 42 / 0.2), rgb(0 0 0 / 0.88)),
+    0 1px 2px light-dark(rgb(15 23 42 / 0.1), rgb(0 0 0 / 0.3)),
+    0 4px 9px -1px light-dark(rgb(15 23 42 / 0.16), rgb(0 0 0 / 0.45));
+  /* glass: it shows where something lies behind it, as on the desk's laptop */
+  -webkit-backdrop-filter: blur(1.5em) saturate(1.5);
+  backdrop-filter: blur(1.5em) saturate(1.5);
   transition: border-radius var(--transition-fast);
 }
 
-/* Over a list the lower corners follow the list's. A list is showing unless it is hidden; on the desk, where the
-   bar's parts come and go with the scene's steps, while it is on. */
-.launcher-frame:has(.launcher-list:not([hidden], [data-at]), .launcher-list.on) {
-  border-end-start-radius: calc(0.75em + var(--frame));
-  border-end-end-radius: calc(0.75em + var(--frame));
-}
-
-.launcher-bar,
-.launcher-list {
-  background: var(--pane);
-  box-shadow: var(--pane-edge);
+/* Over a list or action pills the lower corners follow theirs (1em + 0.375em = 1.375em). A list is showing unless
+   it is hidden; on the desk, where the bar's parts come and go with the scene's steps, while it is on. */
+.launcher-frame:has(
+  .launcher-list:not([hidden], [data-at]),
+  .launcher-list.on,
+  .launcher-pills:not([hidden], [data-at]),
+  .launcher-pills.on
+) {
+  border-end-start-radius: calc(var(--list-radius) + var(--frame));
+  border-end-end-radius: calc(var(--list-radius) + var(--frame));
 }
 
 .launcher-bar {
   display: flex;
   align-items: center;
-  min-height: 2.25em;
+  gap: 0.25em;
+  min-height: 2.75em;
+  padding: 0.25em;
   border-radius: var(--bar-radius);
+  background: light-dark(rgb(255 255 255 / 0.98), rgb(17 20 28 / 0.92));
+  box-shadow:
+    inset 0 1px 0 0 light-dark(rgb(255 255 255 / 1), rgb(255 255 255 / 0.11)),
+    inset 0 0 0 var(--hairline) light-dark(rgb(15 23 42 / 0.12), rgb(255 255 255 / 0.075)),
+    0 1px 3px light-dark(rgb(15 23 42 / 0.06), rgb(0 0 0 / 0.36));
 }
 
-/* the mode button on the left, the menu button on the right */
+.launcher:is([data-typing], :has(.launcher-typed.on)) .launcher-bar {
+  box-shadow:
+    inset 0 0 0 var(--hairline) light-dark(rgb(37 99 235 / 0.44), rgb(96 165 250 / 0.32)),
+    0 1px 3px light-dark(rgb(15 23 42 / 0.06), rgb(0 0 0 / 0.36));
+}
+
+/* the mode button on the left (in its own round chip), the menu button on the right */
 .launcher-button {
   flex: none;
   display: grid;
   place-items: center;
   width: 2.25em;
   height: 2.25em;
-  color: var(--secondary-foreground);
+  border-radius: 9999px;
+  color: color-mix(in srgb, var(--foreground) 72%, transparent);
+}
+
+.launcher-button:first-child {
+  background: light-dark(rgb(15 23 42 / 0.06), rgb(255 255 255 / 0.045));
 }
 
 .launcher-button svg {
@@ -830,7 +859,12 @@ h1 span {
   display: flex;
   align-items: center;
   min-width: 0;
+  padding-inline: calc(0.25 * var(--bar-scale));
   overflow: hidden; /* the field clips the caret's glow, as it does in the app */
+  font-size: 1.0625em;
+  font-weight: 450;
+  letter-spacing: -0.015em;
+  line-height: 1.4;
 }
 
 .launcher-typed {
@@ -839,19 +873,20 @@ h1 span {
 
 .launcher-placeholder {
   overflow: hidden;
-  color: color-mix(in srgb, currentColor 65%, transparent);
+  color: light-dark(rgb(71 85 105 / 0.65), rgb(162 173 194 / 0.46));
+  font-weight: 420;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
 .launcher-caret {
   flex: none;
-  width: 0.125em;
+  width: calc(0.125 * var(--bar-scale));
   height: 1.1875em;
-  margin-inline-end: -0.125em; /* it stands on the first letter's edge and takes no room of its own */
-  border-radius: 0.125em;
-  background: var(--foreground);
-  box-shadow: 0 0 1em color-mix(in srgb, var(--foreground) 55%, transparent);
+  margin-inline-end: calc(-0.125 * var(--bar-scale)); /* it stands on the first letter's edge and takes no room of its own */
+  border-radius: calc(0.125 * var(--bar-scale));
+  background: light-dark(#2563eb, #ffffff);
+  box-shadow: 0 0 calc(0.6875 * var(--bar-scale)) light-dark(rgb(37 99 235 / 0.35), rgb(147 197 253 / 0.7));
   animation: caret-blink 1.15s steps(1, end) infinite;
 }
 
@@ -882,8 +917,13 @@ h1 span {
   display: flex;
   flex-direction: column;
   gap: 0.125em;
-  padding: 0.25em;
-  border-radius: 0.75em; /* concentric with the rows inside its padding */
+  padding: 0.375em;
+  border-radius: var(--list-radius); /* concentric with the 0.625em rows inside its 0.375em padding */
+  background: light-dark(rgb(255 255 255 / 0.96), rgb(14 16 22 / 0.93));
+  box-shadow:
+    inset 0 1px 0 0 light-dark(rgb(255 255 255 / 1), rgb(255 255 255 / 0.075)),
+    inset 0 0 0 var(--hairline) light-dark(rgb(15 23 42 / 0.12), rgb(255 255 255 / 0.065)),
+    0 1px 3px light-dark(rgb(15 23 42 / 0.06), rgb(0 0 0 / 0.34));
 }
 
 .take {
@@ -895,15 +935,22 @@ h1 span {
 }
 
 .result {
+  --accent-text: light-dark(
+    color-mix(in srgb, var(--accent) 85%, black),
+    color-mix(in srgb, var(--accent) 20%, white)
+  );
   display: flex;
   align-items: flex-start;
   gap: 0.75em;
-  padding: 0.625em;
-  border-radius: 0.5em;
+  padding: 0.5625em 0.6875em;
+  border-radius: 0.625em;
 }
 
 .result.is-selected {
-  background: color-mix(in srgb, var(--accent) 15%, transparent);
+  background: light-dark(
+    color-mix(in srgb, var(--accent) 14%, transparent),
+    color-mix(in srgb, var(--accent) 20%, transparent)
+  );
 }
 
 .result-app {
@@ -914,12 +961,20 @@ h1 span {
   flex: none;
   display: grid;
   place-items: center;
-  width: 2em;
-  height: 2em;
+  width: 2.125em;
+  height: 2.125em;
   overflow: hidden;
-  border-radius: 0.375em;
+  border-radius: 9999px;
   background: var(--secondary);
-  color: color-mix(in srgb, currentColor 65%, transparent);
+  color: light-dark(#334155, rgb(186 197 216 / 0.85));
+}
+
+.result.is-selected .result-icon {
+  background: light-dark(
+    color-mix(in srgb, var(--accent) 15%, transparent),
+    color-mix(in srgb, var(--accent) 18%, transparent)
+  );
+  color: var(--accent-text);
 }
 
 .result-contact .result-icon {
@@ -927,8 +982,8 @@ h1 span {
 }
 
 .result-icon svg {
-  width: 1.25em;
-  height: 1.25em;
+  width: 1.125em;
+  height: 1.125em;
   fill: currentColor;
 }
 
@@ -940,7 +995,8 @@ h1 span {
 
 /* An app's icon has a shape and edges of its own. It stands on the row whole: no tile behind it, and nothing
    cut off. */
-.result-app .result-icon {
+.result-app .result-icon,
+.result.is-selected.result-app .result-icon {
   overflow: visible;
   border-radius: 0;
   background: none;
@@ -948,6 +1004,7 @@ h1 span {
 
 .result-app .result-icon img {
   object-fit: contain;
+  filter: drop-shadow(0 2px 5px light-dark(rgb(15 23 42 / 0.16), rgb(0 0 0 / 0.34)));
 }
 
 /* a person without a photo is an initial on a tint */
@@ -971,20 +1028,50 @@ h1 span {
   flex: 1;
   display: flex;
   flex-direction: column;
+  justify-content: center;
   min-width: 0;
+  min-height: 2.125em;
   overflow-wrap: anywhere;
 }
 
 .result-title {
-  font-size: 0.875em;
-  font-weight: 600;
+  color: color-mix(in srgb, currentColor 93%, transparent);
+  font-size: 0.90625em;
+  font-weight: 540;
+  letter-spacing: -0.012em;
   line-height: 1.25;
 }
 
+.result.is-selected .result-title {
+  color: currentColor;
+}
+
+.result-title b,
+.result-description b {
+  color: var(--foreground);
+  font-weight: 680;
+}
+
 .result-description {
-  color: color-mix(in srgb, currentColor 65%, transparent);
-  font-size: 0.875em;
+  color: light-dark(rgb(51 65 85 / 0.82), rgb(156 167 188 / 0.78));
+  font-size: 0.8125em;
+  font-weight: 430;
+  letter-spacing: -0.004em;
   line-height: 1.4;
+}
+
+.result.is-selected .result-description {
+  color: color-mix(in srgb, var(--accent-text) 88%, transparent);
+}
+
+/* with no title above it, a description is what the row says: a note */
+.result-description:first-child {
+  color: color-mix(in srgb, currentColor 86%, transparent);
+  font-size: 0.875em;
+}
+
+.result.is-selected .result-description:first-child {
+  color: currentColor;
 }
 
 /* a web address in a memo's text, in the apps' colour for a link (unimo-ui-lib, linked-text.css) */
@@ -1002,21 +1089,29 @@ h1 span {
   display: flex;
   align-items: center;
   gap: calc(0.375 * var(--bar-scale));
-  height: calc(2 * var(--bar-scale));
-  color: color-mix(in srgb, currentColor 65%, transparent);
-  font-size: 0.875em;
-  line-height: 1.5;
+  height: calc(2.125 * var(--bar-scale));
+  color: color-mix(in srgb, var(--accent-text) 88%, transparent);
+  font-size: 0.78em;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  line-height: 1.4;
 }
 
 .result-hint kbd {
+  display: inline-grid;
+  place-items: center;
   min-width: calc(1.25 * var(--bar-scale));
+  height: calc(1.25 * var(--bar-scale));
   padding: 0 calc(0.25 * var(--bar-scale));
-  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
-  border-radius: calc(0.25 * var(--bar-scale));
+  border: var(--hairline) solid color-mix(in srgb, currentColor 22%, transparent);
+  border-radius: calc(0.3125 * var(--bar-scale));
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  color: color-mix(in srgb, currentColor 92%, transparent);
   font-family: inherit;
-  font-size: calc(0.75 * var(--bar-scale));
-  line-height: calc(1.125 * var(--bar-scale));
-  text-align: center;
+  font-size: calc(0.6875 * var(--bar-scale));
+  font-weight: 560;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
 }
 
 /* what the bar does, one kind of thing at a time: without the road below, a plain list under the bar */
@@ -1075,14 +1170,14 @@ h1 span {
      memo: two lines of it on a wide bar, four on a narrow phone's (--row-room, in the bar's em). A longer list
      hangs over that place, and bar.js keeps the caption back until the list has narrowed. */
   .js:where(.is-tall) .does {
-    --row-room: 4.75;
+    --row-room: 5.125;
     gap: 0;
     margin-top: calc(var(--row-room) * var(--bar-scale) + 1.5rem);
   }
 
   @media (width < 30rem) {
     .js:where(.is-tall) .does {
-      --row-room: 7.25;
+      --row-room: 7.625;
     }
   }
 
@@ -1367,7 +1462,7 @@ h1 span {
       <svg class="os" data-for="mac" aria-hidden="true"><use href="#os-mac"/></svg>
       <svg class="os" data-for="windows" aria-hidden="true"><use href="#os-windows"/></svg>
       <svg class="os" data-for="linux" aria-hidden="true"><use href="#os-linux"/></svg>
-      <span data-i18n="cta">Reserve a seat</span>
+      <span data-i18n="cta">Get unimo free</span>
     </a>
 
     <!-- What unimo runs on. Every name leads where the button does: the downloads themselves are in #install
@@ -1375,7 +1470,7 @@ h1 span {
          to be made. The line's first words say what the button above means by a seat: the beta takes a limited
          number of accounts for now. -->
     <p class="platforms">
-      <span data-i18n="avail.lead">Limited seats now open on</span>
+      <span data-i18n="avail.lead">Open beta on</span>
       <br />
       <a href="#install"><svg class="os" aria-hidden="true"><use href="#os-android"/></svg><span>Android</span></a>,
       <a href="#install"><svg class="os" aria-hidden="true"><use href="#os-grapheneos"/></svg><span>GrapheneOS</span></a>,
@@ -2172,7 +2267,8 @@ h1 span {
             <li data-i18n="price.free.search"><b>50</b> web searches in total</li>
             <li data-i18n="price.free.ai"><b>50</b> AI answers in total</li>
             <li data-i18n="price.free.space"><b>500 MB</b> of space</li>
-            <li data-i18n="price.free.clips">Your last <b>5</b> clipboard items</li>
+            <li data-i18n="price.free.clips"><b>1</b> clipboard item</li>
+            <li data-i18n="price.devices"><b>Unlimited</b> connected devices</li>
             <li data-i18n="price.support.community">Community support</li>
             <li data-i18n="price.free.seat">Free seats are limited</li>
           </ul>
@@ -2189,7 +2285,8 @@ h1 span {
             <li data-i18n="price.core.search"><b>300</b> web searches a month</li>
             <li data-i18n="price.core.ai"><b>300</b> AI answers a month</li>
             <li data-i18n="price.core.space"><b>20 GB</b> of space, files included</li>
-            <li data-i18n="price.core.clips">Your last <b>20</b> clipboard items</li>
+            <li data-i18n="price.core.clips">Your last <b>100</b> clipboard items</li>
+            <li data-i18n="price.devices"><b>Unlimited</b> connected devices</li>
             <li data-i18n="price.support.community">Community support</li>
             <li data-i18n="price.paid.seat"><b>Available now</b></li>
           </ul>
@@ -2207,7 +2304,8 @@ h1 span {
             <li data-i18n="price.tink.search"><b>1,000</b> web searches a month</li>
             <li data-i18n="price.tink.ai"><b>1,000</b> AI answers a month</li>
             <li data-i18n="price.tink.space"><b>200 GB</b> of space, files included</li>
-            <li data-i18n="price.tink.clips">Your last <b>50</b> clipboard items</li>
+            <li data-i18n="price.tink.clips">Your last <b>100</b> clipboard items</li>
+            <li data-i18n="price.devices"><b>Unlimited</b> connected devices</li>
             <li data-i18n="price.support.dedicated"><b>Dedicated support</b></li>
             <li data-i18n="price.paid.seat"><b>Available now</b></li>
           </ul>
@@ -2225,6 +2323,7 @@ h1 span {
             <li data-i18n="price.power.ai"><b>2,000</b> AI answers a month</li>
             <li data-i18n="price.power.space"><b>1 TB</b> of space, files included</li>
             <li data-i18n="price.power.clips">Your last <b>100</b> clipboard items</li>
+            <li data-i18n="price.devices"><b>Unlimited</b> connected devices</li>
             <li data-i18n="price.support.dedicated"><b>Dedicated support</b></li>
             <li data-i18n="price.paid.seat"><b>Available now</b></li>
           </ul>
