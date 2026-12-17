@@ -110,10 +110,6 @@ body {
   color: color-mix(in srgb, var(--foreground) 72%, transparent);
 }
 
-.launcher-button:first-child {
-  background: rgb(255 255 255 / 0.045);
-}
-
 .launcher-button svg {
   width: 1em;
   height: 1em;
