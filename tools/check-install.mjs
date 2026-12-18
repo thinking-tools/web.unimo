@@ -53,7 +53,7 @@ const links = [...install.matchAll(/<a\b[^>]*\bdata-file="(\w+)"[^>]*\bhref="([^
 const linksTo = file => links.filter(([, marked]) => marked === file).map(([, , href]) => href);
 
 // How often the page links each file: a system's own file is its button and a row of the list. install.js and
-// tools/release.mjs find a link by this mark, so each has to be there.
+// tools/release.mjs find a desktop link by this mark, so each has to be there.
 const LINKED = { dmg: 2, exe: 2, appimage: 2, deb: 1, rpm: 1, apk: 1 };
 assert.equal(links.length, Object.values(LINKED).reduce((sum, count) => sum + count), 'no link is marked with a file unknown here');
 for (const [file, count] of Object.entries(LINKED)) assert.equal(linksTo(file).length, count, `${file}: linked ${count} times`);
@@ -63,7 +63,8 @@ const version = linksTo('dmg')[0].match(/\/v(\d+\.\d+\.\d+)\//)?.[1];
 for (const [file, url] of Object.entries(releaseFrom({ version }).files)) {
   assert.deepEqual([...new Set(linksTo(file))], [url], `${file}: the file of release ${version}`);
 }
-assert.match(linksTo('apk')[0], /^https:\/\/code\.nolog\.cz\/thinking\.tools\/android-unimo-app\/releases\/download\/(v\d+\.\d+\.\d+)\/unimo-\1\.apk$/);
+// the Android file is not named: the forge sends this address on to its newest release, so the link never ages
+assert.deepEqual(linksTo('apk'), ['https://code.nolog.cz/thinking.tools/android-unimo-app/releases/latest']);
 
 // a system's button leads to that system's file, and so does its row of the list, which is hidden where the
 // button stands

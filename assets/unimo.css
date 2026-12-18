@@ -4333,7 +4333,6 @@
 }
 
 .install-stores > span {
-  position: relative;
   display: grid;
   place-items: center;
   min-height: 2rem;
@@ -4349,20 +4348,18 @@
 
 .install-stores > span > span,
 .install-stores > span::after {
+  grid-area: 1 / 1; /* one cell for both: a pill is as wide as the longer of its name and the words */
   transition: opacity var(--transition-fast);
 }
 
-.install-stores > span::after {
-  content: attr(data-soon);
-  content: attr(data-soon) / ''; /* drawn, and not read out: the words before the names are */
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  opacity: 0;
-}
-
 @media (hover: hover) {
+  /* the words are there only where a pointer can call them: elsewhere a pill stays as narrow as its name */
+  .install-stores > span::after {
+    content: attr(data-soon);
+    content: attr(data-soon) / ''; /* drawn, and not read out: the words before the names are */
+    opacity: 0;
+  }
+
   .install-stores > span:hover {
     opacity: 0.85;
   }
