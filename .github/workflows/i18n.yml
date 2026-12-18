@@ -1,4 +1,6 @@
-# Syncs English source strings to Tolgee and opens a pull request into `dev` when translations change.
+# Syncs English source strings to Tolgee, with the translations the repository has and Tolgee lacks, and opens a
+# pull request into `dev` when translations change. The Tolgee key is this repository's secret: nobody needs one
+# on their own machine.
 # Translations stay committed in `assets/lang/*.json` so production loads zero third-party scripts or requests.
 name: i18n
 
@@ -9,6 +11,7 @@ on:
       - index.html
       - tools/en.json
       - tools/tolgee.json
+      - assets/lang/**
   schedule:
     - cron: '0 6 * * *' # daily at 06:00 UTC
   workflow_dispatch:
@@ -20,6 +23,7 @@ on:
         options:
           - pull
           - push
+          - push-translations # as push, and the repository's wording replaces Tolgee's wherever they differ
           - status
       languages:
         description: Optional comma-separated language codes to pull (e.g. it,pt,sk)
@@ -35,23 +39,25 @@ concurrency:
 
 jobs:
   push-sources:
-    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.action == 'push')
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && startsWith(inputs.action, 'push'))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.4
-      - name: Push English keys to Tolgee
+      - name: Push English keys and the repository's translations to Tolgee
         env:
           TOLGEE_API_KEY: ${{ secrets.TOLGEE_API_KEY }}
+          FORCE: ${{ inputs.action == 'push-translations' && '--force' || '' }}
         run: |
           if [ -z "$TOLGEE_API_KEY" ]; then
             echo "::notice::TOLGEE_API_KEY secret is not set; skipping Tolgee push."
             exit 0
           fi
           bun tools/extract-i18n.mjs --check
-          bun tools/tolgee.mjs push
+          # --all fills only what Tolgee has no translation for: a translator's wording is never replaced without --force
+          bun tools/tolgee.mjs push --all $FORCE
 
   status:
     if: github.event_name == 'workflow_dispatch' && inputs.action == 'status'

@@ -7,7 +7,7 @@ Static homepage for [unimo](https://unimo.app).
 ```bash
 git submodule update --init   # policies/
 bun install --frozen-lockfile
-cp .env.example .env.local    # add TOLGEE_API_KEY for local translation sync (gitignored)
+cp .env.example .env.local    # optional: TOLGEE_API_KEY, only to run the Tolgee commands yourself (CI syncs without it)
 ```
 
 ## Run
@@ -48,5 +48,5 @@ bun tools/release.mjs               # bump download links to latest releases
 
 - **`dev`** → GitHub Pages (`.github/workflows/site.yml`)
 - **`main`** → statichost.eu (`statichost.yml`, `_headers`), triggered by `.github/workflows/site.yml`
-- **Translations sync** → `.github/workflows/i18n.yml` pushes `tools/en.json` on copy edits and opens a daily (or manual) PR into `dev` for updated translations.
+- **Translations sync** → `.github/workflows/i18n.yml` pushes `tools/en.json` and the translations Tolgee lacks on every push that changes copy, and opens a daily (or manual) PR into `dev` for updated translations.
 - **Repository secrets:** `STATICHOST_API_TOKEN` (optional deploy auth), `TOLGEE_API_KEY` (required for CI Tolgee checks and sync). Enable **Settings → Actions → General → Allow GitHub Actions to create and approve pull requests** for automated translation PRs.
